@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2b211d"/>
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#c59c5b" stroke-width="10" opacity=".8"/>
+  <path d="M256 94c89 0 162 73 162 162S345 418 256 418 94 345 94 256 167 94 256 94Z" fill="#9e3d32" opacity=".22"/>
+  <path d="M130 326c54-21 91-78 126-159 35 81 72 138 126 159-37 34-80 51-126 51s-89-17-126-51Z" fill="#c59c5b" opacity=".18"/>
+  <text x="256" y="302" text-anchor="middle" font-family="serif" font-size="190" font-weight="bold" fill="#f0d7a8">歌</text>
+</svg>
