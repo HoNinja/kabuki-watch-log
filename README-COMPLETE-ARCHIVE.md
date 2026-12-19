@@ -1,67 +1,46 @@
-# Kabuki Watch Log — Complete Archive Edition
+# Kabuki Watch Log — KabukiDB & Theatre Visit Update
 
-A mobile-friendly Kabuki performance journal for GitHub Pages, designed to work with the existing Firebase Authentication + Cloud Firestore setup.
+This update is designed for the existing GitHub Pages + Firebase website. It preserves the existing local-storage key (`kabuki-watch-log-v1`), Firestore path (`users/{uid}/entries/{entryId}`), compressed keepsake storage and kumadori design.
 
-## Features in this release
+## What's new
 
-- **Want-to-watch list:** Save planned productions separately from watched performances; optionally add a target date; move an item to watched with one action.
-- **Actor profiles:** A directory is generated automatically from performer names in watched entries. Open an actor profile to see every performance in your archive featuring that actor, with a direct KabukiDB actor-search link.
-- **Production history:** Watched entries are grouped by play title and production company so repeated viewings and cast differences can be reviewed together.
-- **Theatre map:** Build a directory of venues and locations from live entries. Each saved theatre opens in Google Maps using its venue name and city/address. KabukiDB's theatre-and-date search is linked alongside it.
-- **Viewing timeline:** Browse watched performances by year and month.
-- **Programme, ticket and poster collection:** Attach up to three image keepsakes to each entry. Images are resized and compressed to a maximum of approximately 90 KB each before saving. Locally, images are kept in IndexedDB; on Firebase sync, image data is stored alongside that entry's Firestore document. A full JSON backup includes the image data.
-- **KabukiDB references:** Every entry has a KabukiDB play-search link. When adding a record, use the KabukiDB search link to open the play/scene search page (the play title is copied to the clipboard when browser permissions allow). You can paste a specific KabukiDB result URL into the optional reference field so the saved entry links directly to that result. Actor and theatre sections link to KabukiDB's actor and theatre searches.
-- **Existing features retained:** Search, medium filters, favorites, ratings, streaming/performance URLs, personal notes, tags, CSV export, JSON backup/restore, offline PWA shell, and Google sign-in sync.
+- **KabukiDB quick lookup link:** When a play title and viewing date are entered, the app automatically creates a search link using the title and year/month, restricted to KabukiDB performance pages (`kabukidb.net/show`). The link opens a ready-made web search so you do not need to type the title/date again. A specific KabukiDB record link saved in older entries is retained when possible.
+- **No city/area/address field:** The performance form asks for the theatre name only. Theatre map links search Maps using the venue name.
+- **Theatre visit records:** Choose “A theatre visit (no performance)” to record a visit without entering a play or cast. Record the date, theatre, visit type, notes and keepsake photos. Visit entries appear in the archive, theatre map and timeline, and are excluded from performance / actor / production statistics.
+- **Archive filters:** Filter between performances and theatre visits.
+- **Theatre map:** Includes venues from both performance entries and standalone theatre visits. Each venue opens a Google Maps search using the theatre name.
+- **Dashboard:** Adds a theatre-visits statistic and recent theatre visits.
 
-## KabukiDB links
+## Important KabukiDB limitation
 
-KabukiDB's public search pages are:
+KabukiDB's public documentation describes human-facing searches by play/scene, text, theatre + performance period, and actor. The public data description says records are generally organised by theatre and month, with performance titles/scene names and principal roles; the show pages display actor-role pairings. I did not find a documented public API for third-party automatic lookups or a supported endpoint to retrieve a matching record's fields directly. For that reason this version prepares a title + year/month search link automatically, but does **not** scrape or silently import cast, roles, producer, theatre, or style tags. Select the matching KabukiDB result and verify it against the programme or the theatre's own publication before recording details.
 
-- Play or scene search: https://kabukidb.net/play
-- Actor search: https://kabukidb.net/actor
-- Theatre and performance period search: https://kabukidb.net/theater
+KabukiDB itself says its coverage is chiefly post-1945 performances at listed theatres and that the database is a curated compilation; not all performances or all title variants are covered. Its public guidance recommends checking theatre leaflets and programmes for final confirmation.
 
-This app links to those pages; it does not scrape or automatically import KabukiDB data. Its search forms require the title, actor, or theatre to be entered on KabukiDB. Paste a specific result's URL into an entry if you want to save a direct link.
+Relevant source pages:
+- Play/scene search: https://kabukidb.net/play
+- Search policy and methods: https://kabukidb.net/static/policy.html
+- Theatre + performance month search: https://kabukidb.net/theater
+- Example show record with theatre, month, roles and performers: https://kabukidb.net/show/543
 
-## Uploading this update to GitHub Pages
+## Deploy to existing GitHub Pages site
 
 1. Extract the ZIP.
-2. Open the existing `HoNinja/kabuki-watch-log` repository.
+2. Open the existing GitHub repository (`HoNinja/kabuki-watch-log`).
 3. Choose **Add file → Upload files**.
-4. Select every file inside the extracted folder and upload them to the repository root, replacing files with matching names.
-5. **Keep the existing `firebase-config.js` file.** It is intentionally not included in this package, so your own Firebase configuration is not overwritten.
-6. Commit the changes. GitHub Pages automatically deploys the new commit from the configured branch.
-7. Refresh the site on your iPhone. If an older PWA shell appears, close it and reopen the site once so the versioned service worker cache can update.
+4. Upload the files inside the extracted folder to the repository root, replacing files with matching names.
+5. **Keep the existing `firebase-config.js` unchanged.** It is intentionally not included in this package.
+6. Commit the changes. GitHub Pages publishes the new commit automatically.
+7. Refresh the site on your iPhone. If an old PWA version remains, close it and reopen the site after the deployment completes.
 
-## Firebase compatibility
+## Data compatibility
 
-This update deliberately retains:
+- Existing performance records migrate automatically as `recordType: "performance"`.
+- New theatre visits use `recordType: "theatreVisit"` and the same Firestore document path, so no Firestore rules or indexes need to change.
+- Existing `venueLocation` values are ignored by this update; the form no longer asks for city/area/address and the map now searches using theatre name only.
+- Existing local entries, watchlist, actor/production pages, keepsake images and backups remain supported.
+- This package does not include `firebase-config.js` to protect your project configuration.
 
-- Local storage key: `kabuki-watch-log-v1`
-- Firestore path: `users/{uid}/entries/{entryId}`
-- Existing per-user Firestore security rules
+## Automatic metadata import
 
-All new information is stored as additional fields on the same entry documents. Watchlist items use `status: "planned"`; old entries without a status are migrated as `watched`. No new Firestore subcollections or Cloud Storage bucket are required, so no Firebase Storage billing-plan change is needed for keepsake photos.
-
-### Photo size and Firestore document limit
-
-Each performance can have up to three keepsake images, with each image compressed to around 90 KB or less. The images are embedded in that performance's Firestore document during sync. Firestore's maximum document size is 1 MiB; the app's per-image cap is intended to keep a three-image entry comfortably below that limit. The app does not upload original full-resolution photos. A full JSON backup contains the compressed images so they can be restored on another browser/device.
-
-Firestore usage remains subject to Firebase's own quotas and pricing. Keep periodic JSON backups. Do not add a Firebase service-account key or OAuth client secret to this public repository.
-
-## Data migration and backup
-
-- Existing entries are retained using the same local storage key and Firestore path.
-- Existing entries without a `status` are treated as watched.
-- Existing entries automatically gain a general KabukiDB play-search link.
-- Use **Backups → Download full JSON backup** to include all entries and keepsake photos.
-- Use **Backups → Restore / import backup** on another device or browser to restore entries and photos.
-- CSV export contains record fields and keepsake counts; use JSON for the actual image files.
-
-## Notes and limitations
-
-- Actor profiles are generated from the actor names typed into the Performers field. Separate names using commas, semicolons, Japanese commas, or new lines.
-- Production histories group by the play title and production-company/troupe name. Use consistent spellings to group repeat viewings together.
-- Theatre map links use the venue plus city/address that you enter. This is a Google Maps search link, not an embedded multi-pin map. For best results, enter a theatre name and city/area.
-- The streaming/performance link is a bookmark. It does not host recordings or bypass the source provider's access requirements.
-- The KabukiDB search pages are opened as links; no automated lookup or import is performed.
+A fully automatic cast/role/theatre import would require a KabukiDB-provided API or permission for an integration service. A static GitHub Pages app cannot safely call a third-party private endpoint or bypass browser cross-origin controls. No unverified API or page-scraper has been added. If KabukiDB provides an API or written permission/data feed, the app can be extended to map its fields into records.
