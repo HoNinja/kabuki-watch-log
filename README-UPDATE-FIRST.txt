@@ -1,10 +1,9 @@
-KABUKI WATCH LOG — UPDATE FIRST
+KABUKI WATCH LOG — MAP FIX UPDATE
 
-1. Extract this ZIP.
-2. Upload all files inside the extracted folder to the ROOT of your existing HoNinja/kabuki-watch-log GitHub repository.
-3. Replace files with matching names.
-4. KEEP your existing firebase-config.js. This package intentionally does not include it.
-5. Commit the changes and allow GitHub Pages to redeploy.
-6. Refresh your site on iPhone.
+This package adds theatre-name auto-location and fixes the map picker on iPhone.
 
-No Firebase rules or authentication changes are needed. Existing performance entries remain compatible. The new form supports standalone theatre visits and automatic KabukiDB search links. See README-KABUKIDB-THEATRE-VISITS.md for the KabukiDB API limitation and feature notes.
+IMPORTANT: Keep your existing firebase-config.js file in GitHub; it is omitted from this ZIP.
+
+Upload all files from the extracted folder to the root of your existing GitHub repository, replacing files with matching names, then commit.
+
+For details, read README-MAP-AND-KABUKIDB-UPDATE.md. Direct KabukiDB data extraction is not included: the database does not document a public API in its public pages, the dataset is identified as copyrighted, and GitHub Pages cannot read another site's HTML unless CORS is enabled. The official KabukiDB link remains available.
