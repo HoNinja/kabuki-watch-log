@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2b211d"/>
-  <circle cx="256" cy="256" r="174" fill="none" stroke="#c59c5b" stroke-width="10" opacity=".8"/>
-  <path d="M256 94c89 0 162 73 162 162S345 418 256 418 94 345 94 256 167 94 256 94Z" fill="#9e3d32" opacity=".22"/>
-  <path d="M130 326c54-21 91-78 126-159 35 81 72 138 126 159-37 34-80 51-126 51s-89-17-126-51Z" fill="#c59c5b" opacity=".18"/>
-  <text x="256" y="302" text-anchor="middle" font-family="serif" font-size="190" font-weight="bold" fill="#f0d7a8">歌</text>
+  <rect width="512" height="512" rx="112" fill="#241512"/>
+  <circle cx="256" cy="256" r="210" fill="none" stroke="#c59c5b" stroke-width="10"/>
+  <path d="M256 84c-93 0-168 75-168 168v88c0 52 41 94 93 94h150c52 0 93-42 93-94v-88c0-93-75-168-168-168Z" fill="#f3e4c6"/>
+  <path d="M91 239c55-14 90-52 120-116l45 44 45-44c30 64 65 102 120 116l-25 46c-40-8-76-24-111-53l-29 51-29-51c-35 29-71 45-111 53Z" fill="#a12e27"/>
+  <path d="M106 256c42-33 86-45 150-39 64-6 108 6 150 39-41 22-91 29-150 19-59 10-109 3-150-19Z" fill="#211613"/>
+  <path d="M169 258c23-21 49-21 75 0-24 16-51 16-75 0Zm99 0c26-21 52-21 75 0-24 16-51 16-75 0Z" fill="#f7ead0"/>
+  <circle cx="207" cy="257" r="9" fill="#211613"/><circle cx="305" cy="257" r="9" fill="#211613"/>
+  <path d="M256 274l-25 48 25 14 25-14Z" fill="#a12e27"/>
+  <path d="M195 371c32-22 90-22 122 0-35 35-87 35-122 0Z" fill="#211613"/>
+  <path d="M225 370h62" stroke="#e9c88d" stroke-width="8" stroke-linecap="round"/>
 </svg>

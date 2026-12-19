@@ -3,202 +3,264 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#241d1a">
+  <meta name="theme-color" content="#241512">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kabuki Log">
-  <meta name="description" content="A personal log of the Kabuki performances and productions you have watched.">
+  <meta name="description" content="A beautifully personal archive of Kabuki performances, productions and recordings you have watched.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>Kabuki Watch Log</title>
+  <title>Kabuki Watch Log — The Stage Archive</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #28211d;
-      --muted: #887b70;
-      --paper: #f7f3ed;
-      --card: #fffdf9;
-      --line: #e7ded2;
-      --red: #9e3d32;
-      --red-dark: #7d2e27;
-      --gold: #c59c5b;
-      --green: #58715d;
-      --shadow: 0 12px 30px rgba(49, 34, 24, .07);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ink:#241a16; --ink-soft:#514239; --muted:#8d7b6b;
+      --paper:#f3e8d5; --paper-light:#fbf5e9; --card:#fffaf0;
+      --line:#dfcdb0; --red:#a12e27; --red-dark:#76201d;
+      --gold:#bd914d; --gold-light:#e4c58a; --green:#58745d;
+      --shadow:0 12px 32px rgba(48,26,18,.10);
+      --serif:Georgia,"Times New Roman",serif;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
-    * { box-sizing: border-box; }
-    html { background: var(--paper); }
-    body {
-      margin: 0; min-height: 100vh; color: var(--ink); background:
-        radial-gradient(circle at 100% 0%, rgba(197,156,91,.12), transparent 28rem),
-        var(--paper);
-      padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    *{box-sizing:border-box}
+    html{background:var(--paper);scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;color:var(--ink);background:
+      radial-gradient(ellipse at 4% 5%,rgba(189,145,77,.18),transparent 30rem),
+      radial-gradient(ellipse at 100% 38%,rgba(161,46,39,.07),transparent 28rem),var(--paper);
+      padding: max(14px,env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));}
+    button,input,select,textarea{font:inherit} button{cursor:pointer} a{color:inherit}
+    .shell{max-width:1080px;margin:0 auto}
+    .hero{position:relative;overflow:hidden;isolation:isolate;border-radius:26px;padding:26px 28px 25px;color:#f8ecd5;
+      background:linear-gradient(112deg,rgba(26,17,15,.98) 0%,rgba(56,24,20,.98) 55%,rgba(112,35,29,.97) 100%);
+      box-shadow:0 18px 42px rgba(40,20,16,.20);border:1px solid rgba(220,179,111,.42);}
+    .hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.22;background-image:repeating-radial-gradient(circle at 100% 100%,transparent 0 11px,rgba(220,179,111,.35) 12px 13px,transparent 14px 26px);background-size:230px 160px;background-position:right bottom;mask-image:linear-gradient(90deg,transparent 25%,#000 100%)}
+    .hero:after{content:"歌舞伎";position:absolute;right:26px;bottom:-26px;z-index:-1;color:rgba(255,235,195,.07);font:900 100px/1 var(--serif);letter-spacing:.1em;writing-mode:vertical-rl}
+    .hero-inner{display:flex;align-items:center;gap:22px;max-width:760px}
+    .emblem-wrap{width:128px;height:128px;flex:none;border-radius:50%;overflow:hidden;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(189,145,77,.16),0 8px 24px rgba(0,0,0,.32);background:#201512}
+    .emblem-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+    .eyebrow{font-size:10px;font-weight:850;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-light)}
+    h1{font:600 clamp(31px,5.4vw,47px)/.98 var(--serif);letter-spacing:-.04em;margin:8px 0 9px;color:#fff4df}
+    .hero-copy{font:italic 15px/1.5 var(--serif);color:#e5d2b2;margin:0;max-width:480px}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .hero-chip{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(228,197,138,.42);border-radius:999px;padding:6px 10px;color:#f0dcb9;background:rgba(255,255,255,.04)}
+    .hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}
+    .btn{border:0;border-radius:12px;min-height:43px;padding:11px 15px;font-size:12px;font-weight:800;letter-spacing:.015em;transition:transform .12s,background .12s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+    .btn:active{transform:scale(.98)} .btn:disabled{opacity:.48;cursor:not-allowed}
+    .btn-gold{background:var(--gold-light);color:#2c1b15}.btn-gold:hover{background:#f0d39a}
+    .btn-ghost-light{color:#f6e5c7;background:rgba(255,255,255,.08);border:1px solid rgba(228,197,138,.45)}
+    .btn-primary{background:var(--red);color:white}.btn-primary:hover{background:var(--red-dark)}
+    .btn-soft{background:#efe2cc;color:#574236}.btn-quiet{background:transparent;color:var(--red);padding-inline:9px}
+    .btn-mini{min-height:34px;padding:7px 10px;font-size:11px;border-radius:9px}
+    .topnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 2px 18px}
+    .nav-links{display:flex;gap:6px;flex-wrap:wrap}
+    .nav-btn{border:1px solid transparent;background:transparent;color:#665548;font-weight:750;font-size:12px;border-radius:999px;padding:9px 13px}
+    .nav-btn.active{background:#fff8eb;color:var(--red-dark);border-color:#e4cba3;box-shadow:0 3px 10px rgba(48,26,18,.06)}
+    .nav-right{display:flex;gap:8px;align-items:center}
+    .cloud-mini{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);white-space:nowrap}
+    .cloud-dot{width:7px;height:7px;border-radius:50%;background:#c59c5b;display:inline-block}
+    .cloud-dot.connected{background:#5b8b65;box-shadow:0 0 0 3px rgba(91,139,101,.15)}
+    .notice{display:none;margin:0 0 14px;padding:11px 13px;border-radius:12px;background:#e8f0e5;color:#365b40;font-size:12px;line-height:1.45}
+    .notice.show{display:block}.notice.error{background:#f6e2dc;color:#842d26}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
+    .stat{position:relative;overflow:hidden;background:rgba(255,250,240,.9);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:0 5px 16px rgba(48,26,18,.045)}
+    .stat:after{content:"";position:absolute;width:58px;height:58px;border:1px solid rgba(189,145,77,.24);border-radius:50%;right:-20px;top:-20px}
+    .stat strong{display:block;font:600 29px/1 var(--serif);color:var(--red-dark)}
+    .stat span{display:block;margin-top:8px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+    .home-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:15px;align-items:start}
+    .panel{background:rgba(255,250,240,.94);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:var(--shadow);margin:0 0 15px;min-width:0}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .section-kicker{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--red);font-weight:900;margin-bottom:5px}
+    h2{margin:0;font:600 22px/1.12 var(--serif);letter-spacing:-.02em;color:#2d211b}
+    h3{margin:0;font:600 19px/1.18 var(--serif)}
+    .muted{color:var(--muted)} .small-note{color:var(--muted);font-size:11px;line-height:1.5}
+    .recent-list,.entry-list{display:grid;gap:10px}
+    .entry{position:relative;border:1px solid #e6d6bc;border-radius:15px;padding:14px;background:linear-gradient(135deg,#fffdf7,#fbf2e3);min-width:0}
+    .entry:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:var(--red);opacity:.8}
+    .entry-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-left:7px}
+    .entry-title{font:600 19px/1.16 var(--serif);overflow-wrap:anywhere}
+    .entry-date{color:var(--muted);font-size:11px;margin-top:5px}
+    .tag{flex:none;color:#812b25;background:#f4e3d8;padding:6px 9px;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.04em;max-width:130px;text-align:center}
+    .entry-meta{padding-left:7px;color:#665548;font-size:12px;line-height:1.5;margin:10px 0 0;overflow-wrap:anywhere}
+    .entry-meta strong{color:#392a22}
+    .entry-badges{display:flex;gap:6px;flex-wrap:wrap;padding-left:7px;margin-top:10px}
+    .subtag{font-size:10px;color:#76604a;background:#f3ead9;border:1px solid #e9dcc6;border-radius:999px;padding:4px 8px}
+    .entry-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #eee1cd;margin-top:12px;padding:10px 0 0 7px}
+    .entry-links{display:flex;gap:8px;flex-wrap:wrap}
+    .link-out{font-size:11px;font-weight:800;color:#8e3029;text-decoration:none;border-bottom:1px solid rgba(142,48,41,.35);padding:3px 0}
+    .link-out:hover{color:#5d1f1b;border-color:currentColor}
+    .entry-actions{display:flex;gap:4px;align-items:center}
+    .text-btn{border:0;background:transparent;color:#786656;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:800}
+    .text-btn:hover{background:#f1e5d2}.text-btn.delete{color:var(--red)}.text-btn.fav{color:#a46b1f;font-size:16px;line-height:1}
+    .empty{text-align:center;padding:30px 16px;color:var(--muted);border:1px dashed #d9c6a9;border-radius:15px}
+    .empty .symbol{font:34px var(--serif);color:var(--gold);margin-bottom:7px}
+    .empty strong{color:var(--ink);display:block;font:600 19px var(--serif);margin-bottom:6px}.empty p{margin:0;font-size:12px;line-height:1.5}
+    .cloud-panel{background:linear-gradient(135deg,#291b17,#43201b);color:#f5e8ce;border-color:#805038}
+    .cloud-panel h2{color:#fff0d6}.cloud-panel .small-note{color:#d1bda0}.cloud-panel .cloud-status{color:#e9d8bd}
+    .cloud-panel .panel-head{margin-bottom:8px}.cloud-panel .actions{display:flex;gap:8px;margin-top:13px}
+    .status-pill{border:1px solid rgba(225,193,140,.4);border-radius:999px;padding:5px 9px;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#edd09c;white-space:nowrap}
+    .status-pill.connected{background:rgba(95,142,100,.16);color:#c8e3c3;border-color:rgba(136,181,137,.35)}
+    .side-note{background:#f2e6d1;border:1px solid #e4d1b0;border-radius:15px;padding:15px}
+    .side-note h3{font-size:17px;margin-bottom:7px}.side-note p{font-size:12px;line-height:1.55;color:#685747;margin:0}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .field{min-width:0}.field.full{grid-column:1/-1}
+    label{display:block;color:#624e3f;font-size:11px;font-weight:850;letter-spacing:.025em;margin:0 0 6px 2px}
+    input,select,textarea{width:100%;min-height:44px;border:1px solid #dfcfb7;border-radius:11px;color:var(--ink);background:#fffdf8;padding:10px 12px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(189,145,77,.16)}
+    textarea{min-height:86px;resize:vertical;line-height:1.5}input::placeholder,textarea::placeholder{color:#ad9c89}
+    .field-help{font-size:10px;color:#8c7c6c;margin:5px 2px 0;line-height:1.45}
+    .form-actions{display:flex;gap:9px;align-items:center;margin-top:16px}
+    .checkline{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 3px}
+    .checkline input{width:18px;min-height:18px;accent-color:var(--red)}.checkline label{margin:0;font-size:12px}
+    .toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 165px 145px;gap:9px;margin-bottom:12px}
+    .toolbar input,.toolbar select{min-height:42px}
+    .filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+    .filter-chip{border:1px solid #e0ceb2;background:#f8efdf;color:#6b5746;border-radius:999px;padding:7px 11px;font-size:10px;font-weight:800}
+    .filter-chip.active{background:#8f2d26;border-color:#8f2d26;color:#fff4df}
+    .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .guide-card{border:1px solid #e5d3b6;border-radius:14px;padding:14px;background:linear-gradient(140deg,#fffaf0,#f6ead6)}
+    .guide-card .jp{font:600 24px var(--serif);color:var(--red);float:right;margin-left:10px}
+    .guide-card h3{font-size:17px;margin:1px 0 7px}.guide-card p{color:#6e5c4c;font-size:12px;line-height:1.55;margin:0}
+    .backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .privacy{font-size:10px;color:#8a7968;line-height:1.55;margin-top:13px;border-top:1px solid #eadbc4;padding-top:11px}
+    .footer{color:#9a8875;text-align:center;font-size:10px;line-height:1.5;padding:12px 8px 0}
+    .mobile-nav{display:none}
+    [hidden]{display:none!important}
+    @media(max-width:780px){
+      body{padding-left:12px;padding-right:12px}.hero{padding:21px;border-radius:22px}.emblem-wrap{width:104px;height:104px}.home-grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:12px 11px}.stat strong{font-size:25px}.topnav{align-items:flex-start}.nav-links{gap:3px}.nav-btn{padding:8px 10px;font-size:11px}
     }
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-    .shell { max-width: 760px; margin: 0 auto; }
-    .topline { display:flex; align-items:center; gap:13px; margin: 8px 0 22px; }
-    .mark { width:52px; height:52px; flex:none; border-radius:17px; background:#2b211d; display:grid; place-items:center; box-shadow:var(--shadow); }
-    .mark span { color:#f0d7a8; font: bold 27px Georgia,serif; }
-    .eyebrow { color:var(--red); text-transform:uppercase; letter-spacing:.16em; font-size:10px; font-weight:800; }
-    h1 { font: 600 clamp(25px, 6vw, 34px)/1.08 Georgia, "Times New Roman", serif; letter-spacing:-.035em; margin:3px 0 0; }
-    .sub { margin:5px 0 0; color:var(--muted); font-size:13px; }
-    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:18px; }
-    .stat { border:1px solid var(--line); background:rgba(255,253,249,.85); border-radius:16px; padding:14px 13px 13px; min-width:0; }
-    .stat strong { display:block; font:600 27px/1 Georgia,serif; }
-    .stat span { display:block; margin-top:7px; color:var(--muted); font-size:11px; }
-    .panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:17px; box-shadow:var(--shadow); margin: 14px 0; }
-    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
-    h2 { margin:0; font:600 21px/1.15 Georgia,serif; letter-spacing:-.02em; }
-    .small-note { color:var(--muted); font-size:11px; }
-    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    .field { min-width:0; }
-    .field.full { grid-column:1/-1; }
-    label { display:block; color:#65584e; font-size:12px; font-weight:700; margin:0 0 6px 2px; }
-    input, select, textarea { width:100%; min-height:46px; border:1px solid #e5dbce; border-radius:12px; color:var(--ink); background:#fffefa; padding:11px 12px; outline:none; }
-    input:focus, select:focus, textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(197,156,91,.15); }
-    textarea { min-height:76px; resize:vertical; }
-    input::placeholder, textarea::placeholder { color:#b5aaa0; }
-    .actions { display:flex; gap:9px; align-items:center; margin-top:14px; }
-    .btn { border:0; border-radius:12px; min-height:43px; padding:10px 15px; font-size:13px; font-weight:750; transition:transform .12s, background .12s; }
-    .btn:active { transform:scale(.98); }
-    .primary { color:white; background:var(--red); flex:1; }
-    .primary:hover { background:var(--red-dark); }
-    .secondary { color:#594b41; background:#f0e9df; }
-    .quiet { color:var(--red); background:transparent; padding-inline:9px; }
-    .toolbar { display:grid; grid-template-columns:1fr 145px; gap:9px; margin-bottom:12px; }
-    .toolbar input, .toolbar select { min-height:43px; }
-    .entry-list { display:grid; gap:10px; }
-    .entry { border:1px solid var(--line); border-radius:15px; padding:14px; background:#fffefa; }
-    .entry-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
-    .entry h3 { margin:0; font:600 19px/1.18 Georgia,serif; }
-    .entry-date { color:var(--muted); font-size:12px; margin-top:5px; }
-    .tag { flex:none; color:var(--red-dark); background:#f5eae4; padding:6px 9px; border-radius:999px; font-size:10px; font-weight:800; }
-    .actors { color:#65594f; font-size:13px; line-height:1.45; margin:11px 0 0; overflow-wrap:anywhere; }
-    .entry-actions { display:flex; justify-content:flex-end; gap:5px; margin-top:10px; }
-    .text-btn { border:0; background:transparent; color:#76685d; padding:7px 9px; border-radius:8px; font-size:12px; font-weight:700; }
-    .text-btn.delete { color:var(--red); }
-    .empty { text-align:center; padding:32px 16px; color:var(--muted); border:1px dashed #ded1c2; border-radius:15px; }
-    .empty .symbol { font:34px Georgia,serif; color:var(--gold); margin-bottom:8px; }
-    .empty strong { color:var(--ink); display:block; font:600 18px Georgia,serif; margin-bottom:5px; }
-    .empty p { margin:0; font-size:12px; }
-    .backup { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
-    .backup .btn { min-height:38px; font-size:11px; }
-    .footer { color:#9c9084; text-align:center; font-size:11px; padding:10px 5px 0; line-height:1.5; }
-    .notice { display:none; margin:0 0 14px; border-radius:12px; background:#edf2eb; color:#3e6147; padding:10px 12px; font-size:12px; }
-    .notice.show { display:block; }
-    .privacy { background:#f2ede5; border-radius:12px; padding:10px 12px; color:#786b60; font-size:11px; line-height:1.45; margin-top:14px; }
-    @media (max-width:480px) {
-      body { padding-left:13px; padding-right:13px; }
-      .panel { padding:15px; border-radius:18px; }
-      .form-grid { grid-template-columns:1fr; gap:11px; }
-      .field.full { grid-column:auto; }
-      .toolbar { grid-template-columns:1fr 125px; }
-      .stat { padding:12px 10px; }
-      .stat strong { font-size:24px; }
+    @media(max-width:540px){
+      body{padding:8px 10px calc(84px + env(safe-area-inset-bottom))}.hero{padding:19px 16px 20px}.hero-inner{gap:13px;align-items:flex-start}.emblem-wrap{width:83px;height:83px;border-width:2px;box-shadow:0 0 0 4px rgba(189,145,77,.14)}.eyebrow{font-size:8px;letter-spacing:.15em}h1{font-size:29px;line-height:1.02}.hero-copy{font-size:13px}.hero-meta{margin-top:11px;gap:5px}.hero-chip{font-size:8px;padding:5px 7px}.hero-actions{margin-top:13px}.btn{min-height:41px;padding:10px 12px;font-size:11px}
+      .topnav{margin:11px 0 13px}.nav-links{display:none}.nav-right{width:100%;justify-content:space-between}.cloud-mini{font-size:10px}
+      .stats{grid-template-columns:repeat(2,1fr);margin-bottom:13px}.stat{padding:12px 13px}.stat strong{font-size:26px}.stat span{font-size:9px}
+      .panel{padding:15px;border-radius:16px;margin-bottom:12px}.panel-head{margin-bottom:12px}h2{font-size:20px}.entry{padding:12px}.entry-title{font-size:17px}.entry-top{gap:7px}.tag{max-width:108px;font-size:8px;padding:6px 7px}.entry-meta{font-size:11px}.form-grid{grid-template-columns:1fr;gap:11px}.field.full{grid-column:auto}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.guide-grid{grid-template-columns:1fr}.cloud-panel .actions .btn{flex:1}
+      .mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:20;bottom:0;left:0;right:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(39,24,20,.97);border-top:1px solid rgba(220,179,111,.45);box-shadow:0 -8px 24px rgba(40,20,16,.15);backdrop-filter:blur(16px)}
+      .mobile-nav button{background:transparent;border:0;color:#d7c09a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;font-weight:800;padding:4px 1px;min-width:0}
+      .mobile-nav button .nav-icon{font-size:18px;line-height:1}.mobile-nav button.active{color:#fff0c9}.mobile-nav button.active .nav-icon{color:#e5b55f}
     }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topline">
-      <div class="mark" aria-hidden="true"><span>歌</span></div>
+<main class="shell">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="emblem-wrap"><img src="kumadori-emblem.png" alt="Kumadori Kabuki actor emblem"></div>
       <div>
-        <div class="eyebrow">A personal theatre archive</div>
-        <h1>Kabuki Watch Log</h1>
-        <p class="sub">Keep a little history of every performance.</p>
+        <div class="eyebrow">A living archive of the stage</div>
+        <h1>Kabuki<br>Watch Log</h1>
+        <p class="hero-copy">Every performance leaves a trace. Keep the actors, stories and moments you want to remember.</p>
+        <div class="hero-meta"><span class="hero-chip">Record</span><span class="hero-chip">Explore</span><span class="hero-chip">Remember</span></div>
+        <div class="hero-actions"><button class="btn btn-gold" data-go="form" type="button">＋ Record a viewing</button><button class="btn btn-ghost-light" data-go="collection" type="button">Browse archive</button></div>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+  <nav class="topnav" aria-label="Main navigation">
+    <div class="nav-links">
+      <button class="nav-btn active" data-tab="home">Overview</button>
+      <button class="nav-btn" data-tab="collection">My archive</button>
+      <button class="nav-btn" data-tab="favorites">Favorites</button>
+      <button class="nav-btn" data-tab="guide">Kabuki field guide</button>
+      <button class="nav-btn" data-tab="backup">Backups</button>
+    </div>
+    <div class="nav-right"><span class="cloud-mini"><i class="cloud-dot" id="cloudDot"></i><span id="cloudMiniStatus">Local archive</span></span><button class="btn btn-primary btn-mini" data-go="form" type="button">＋ Add viewing</button></div>
+  </nav>
 
-    <section class="panel" aria-labelledby="cloudTitle" id="cloudPanel">
-      <div class="panel-head">
-        <h2 id="cloudTitle">Cloud sync</h2>
-        <span class="small-note" id="cloudBadge">Not connected</span>
-      </div>
-      <p class="sub" id="cloudStatus" style="line-height:1.5;margin:0 0 12px">Connect your Google account to keep your Kabuki log in sync across devices.</p>
-      <div class="actions" style="margin-top:0">
-        <button class="btn primary" id="googleSignIn" type="button">Continue with Google</button>
-        <button class="btn secondary" id="googleSignOut" type="button" hidden>Sign out</button>
-      </div>
-      <p class="small-note" style="line-height:1.5;margin:10px 1px 0">Cloud sync is optional. Your local copy remains on this device. Sign in with the same Google account on each device to share one collection.</p>
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+  <section id="tab-home" class="tab-page">
+    <div class="stats" aria-label="Archive statistics">
+      <div class="stat"><strong id="totalCount">0</strong><span>Performances watched</span></div>
+      <div class="stat"><strong id="liveCount">0</strong><span>Seen live</span></div>
+      <div class="stat"><strong id="favoriteCount">0</strong><span>Favorites</span></div>
+      <div class="stat"><strong id="uniqueCount">0</strong><span>Distinct plays</span></div>
+    </div>
+    <div class="home-grid">
+      <section class="panel">
+        <div class="panel-head"><div><div class="section-kicker">The latest curtain calls</div><h2>Recent additions</h2></div><button class="btn btn-soft btn-mini" data-go="collection" type="button">See archive ↗</button></div>
+        <div id="recentList" class="recent-list"></div>
+      </section>
+      <aside>
+        <section class="panel cloud-panel" id="cloudPanel">
+          <div class="panel-head"><div><div class="section-kicker" style="color:#e0bb7a">Across your devices</div><h2 id="cloudTitle">Cloud sync</h2></div><span class="status-pill" id="cloudBadge">Not connected</span></div>
+          <p class="small-note cloud-status" id="cloudStatus">Connect your Google account to keep your Kabuki archive in sync across devices.</p>
+          <div class="actions"><button class="btn btn-gold" id="googleSignIn" type="button">Continue with Google</button><button class="btn btn-ghost-light" id="googleSignOut" type="button" hidden>Sign out</button></div>
+          <p class="small-note" style="margin:11px 0 0">Your viewing notes stay private to your signed-in Firebase account. Cloud sync is optional.</p>
+        </section>
+        <section class="side-note"><div class="section-kicker">A little prompt</div><h3>What made it memorable?</h3><p>Capture the actor, a striking mie pose, the music, stagecraft or a detail you want to revisit. Your notes make this archive uniquely yours.</p><button class="btn btn-soft btn-mini" data-go="guide" type="button" style="margin-top:12px">Explore Kabuki terms ↗</button></section>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tab-collection" class="tab-page" hidden>
+    <section class="panel">
+      <div class="panel-head"><div><div class="section-kicker">Your performance history</div><h2>My archive</h2></div><span class="small-note" id="entryCount">0 entries</span></div>
+      <div class="toolbar"><input id="search" type="search" placeholder="Search plays, actors, venues, notes…" aria-label="Search your archive"><select id="filterMedium" aria-label="Filter by medium"><option value="All">All mediums</option><option>Live</option><option>DVD / Blu-ray</option><option>Online / Streaming</option><option>TV / Broadcast</option><option>Cinema</option><option>Other</option></select><select id="sortOrder" aria-label="Sort archive"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option><option value="rating">Highest rated</option></select></div>
+      <div class="filter-row"><button class="filter-chip active" data-quick-filter="all">All records</button><button class="filter-chip" data-quick-filter="favorites">★ Favorites</button><button class="filter-chip" data-quick-filter="withlink">With online link</button></div>
+      <div id="entryList" class="entry-list"></div>
     </section>
+  </section>
 
-    <section class="stats" aria-label="Your watch statistics">
-      <div class="stat"><strong id="totalCount">0</strong><span>Plays watched</span></div>
-      <div class="stat"><strong id="liveCount">0</strong><span>Live viewings</span></div>
-      <div class="stat"><strong id="uniqueCount">0</strong><span>Unique play titles</span></div>
-    </section>
+  <section id="tab-favorites" class="tab-page" hidden>
+    <section class="panel"><div class="panel-head"><div><div class="section-kicker">Your personal highlights</div><h2>Favorite performances</h2></div><span class="small-note" id="favoriteEntryCount">0 favorites</span></div><div id="favoriteList" class="entry-list"></div></section>
+  </section>
 
-    <section class="panel" aria-labelledby="formTitle">
-      <div class="panel-head">
-        <h2 id="formTitle">Add a viewing</h2>
-        <span class="small-note">* Required</span>
-      </div>
+  <section id="tab-form" class="tab-page" hidden>
+    <section class="panel">
+      <div class="panel-head"><div><div class="section-kicker">Add to your archive</div><h2 id="formTitle">Record a viewing</h2></div><span class="small-note">* Required</span></div>
       <form id="watchForm">
         <div class="form-grid">
-          <div class="field">
-            <label for="watchDate">Watch date *</label>
-            <input id="watchDate" type="date" required>
-          </div>
-          <div class="field">
-            <label for="medium">Medium</label>
-            <select id="medium">
-              <option>Live</option>
-              <option>DVD / Blu-ray</option>
-              <option>Online / Streaming</option>
-              <option>TV / Broadcast</option>
-              <option>Cinema</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="field full">
-            <label for="playName">Play name *</label>
-            <input id="playName" type="text" placeholder="e.g. Kanadehon Chūshingura" maxlength="160" required>
-          </div>
-          <div class="field full">
-            <label for="actors">Actors</label>
-            <textarea id="actors" placeholder="Actor names, separated by commas" maxlength="1200"></textarea>
-          </div>
+          <div class="field"><label for="watchDate">Date watched *</label><input id="watchDate" type="date" required></div>
+          <div class="field"><label for="medium">Viewing medium</label><select id="medium"><option>Live</option><option>DVD / Blu-ray</option><option>Online / Streaming</option><option>TV / Broadcast</option><option>Cinema</option><option>Other</option></select></div>
+          <div class="field full"><label for="playName">Play / production title *</label><input id="playName" type="text" placeholder="e.g. Kanadehon Chūshingura" maxlength="180" required></div>
+          <div class="field full"><label for="actors">Actors / performers</label><textarea id="actors" placeholder="Actor names, separated by commas" maxlength="1800"></textarea></div>
+          <div class="field"><label for="role">Role(s) / character(s)</label><input id="role" type="text" placeholder="e.g. Yuranosuke"></div>
+          <div class="field"><label for="production">Production company / troupe</label><input id="production" type="text" placeholder="e.g. Shochiku"></div>
+          <div class="field"><label for="venue">Theatre / venue</label><input id="venue" type="text" placeholder="e.g. Kabukiza Theatre"></div>
+          <div class="field"><label for="rating">Your rating</label><select id="rating"><option value="">Not rated</option><option value="5">★★★★★ — Outstanding</option><option value="4">★★★★☆ — Excellent</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Not for me</option></select></div>
+          <div class="field full"><label for="watchUrl">Recording / streaming link</label><input id="watchUrl" type="url" inputmode="url" placeholder="https://…"><p class="field-help">Paste a link to the performance, replay or official production page. It will appear as an open link in your archive.</p></div>
+          <div class="field full"><label for="tags">Tags / style</label><input id="tags" type="text" placeholder="e.g. aragoto, dance, sewamono, historical drama"><p class="field-help">Separate tags with commas to make them searchable.</p></div>
+          <div class="field full"><label for="notes">Personal notes / memorable moments</label><textarea id="notes" placeholder="What stood out? Favorite scene, acting, music, costume, staging…" maxlength="4000"></textarea></div>
+          <div class="field full"><div class="checkline"><input id="favorite" type="checkbox"><label for="favorite">Mark this performance as a favorite ★</label></div></div>
         </div>
-        <div class="actions">
-          <button class="btn primary" id="saveBtn" type="submit">＋ Add to watch log</button>
-          <button class="btn secondary" id="cancelBtn" type="button" hidden>Cancel</button>
-        </div>
+        <div class="form-actions"><button class="btn btn-primary" id="saveBtn" type="submit">Save to my archive</button><button class="btn btn-soft" id="cancelBtn" type="button" hidden>Cancel</button></div>
       </form>
-      <div class="privacy">Without Google sign-in, entries stay in this browser on this device. When cloud sync is connected, your log is also saved in your private Firebase account and can sync across devices.</div>
+      <p class="privacy">Your archive is saved in this browser. Sign in with Google from the Overview tab to sync records to your private Firebase account. A streaming link is only a bookmark; availability and access remain controlled by the original provider.</p>
     </section>
+  </section>
 
-    <section class="panel" aria-labelledby="listTitle">
-      <div class="panel-head">
-        <h2 id="listTitle">My watched plays</h2>
-        <span class="small-note" id="entryCount">0 entries</span>
-      </div>
-      <div class="toolbar">
-        <input id="search" type="search" placeholder="Search plays or actors" aria-label="Search plays or actors">
-        <select id="filterMedium" aria-label="Filter by medium">
-          <option value="All">All mediums</option>
-          <option>Live</option>
-          <option>DVD / Blu-ray</option>
-          <option>Online / Streaming</option>
-          <option>TV / Broadcast</option>
-          <option>Cinema</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div class="entry-list" id="entryList" aria-live="polite"></div>
-      <div class="backup">
-        <button class="btn secondary" id="csvBtn" type="button">↓ Export CSV</button>
-        <button class="btn secondary" id="jsonBtn" type="button">↓ Backup data</button>
-        <button class="btn secondary" id="importBtn" type="button">↑ Restore backup</button>
-        <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <section id="tab-guide" class="tab-page" hidden>
+    <section class="panel"><div class="panel-head"><div><div class="section-kicker">A small companion</div><h2>Kabuki field guide</h2></div><span class="small-note">Terms to explore</span></div>
+      <div class="guide-grid">
+        <article class="guide-card"><span class="jp">荒事</span><h3>Aragoto</h3><p>A bold, dynamic acting style associated with powerful heroes, strong poses and striking theatrical effects.</p></article>
+        <article class="guide-card"><span class="jp">和事</span><h3>Wagoto</h3><p>A softer, more naturalistic style, often associated with romantic leads and emotional subtlety.</p></article>
+        <article class="guide-card"><span class="jp">女形</span><h3>Onnagata</h3><p>A male performer who specialises in portraying female roles in Kabuki.</p></article>
+        <article class="guide-card"><span class="jp">見得</span><h3>Mie</h3><p>A dramatic pose held by a performer at a heightened moment, often accompanied by a musical accent.</p></article>
+        <article class="guide-card"><span class="jp">隈取</span><h3>Kumadori</h3><p>Stylised makeup with bold lines and colours that help signal a character's nature and dramatic role.</p></article>
+        <article class="guide-card"><span class="jp">廻り舞台</span><h3>MaWari-butai</h3><p>A revolving stage mechanism that allows scene changes to unfold as part of the performance.</p></article>
       </div>
     </section>
-    <p class="footer">Made for the love of Kabuki · Your archive, your memories.</p>
-  </main>
+  </section>
+
+  <section id="tab-backup" class="tab-page" hidden>
+    <section class="panel"><div class="section-kicker">Keep your archive safe</div><h2>Backup & export</h2><p class="small-note" style="margin:8px 0 0">Save a copy of your viewing history or move it to another browser. CSV files open in spreadsheet apps; JSON backups preserve all fields and can be restored later.</p>
+      <div class="backup-row"><button class="btn btn-soft" id="csvBtn" type="button">⇩ Export CSV</button><button class="btn btn-soft" id="jsonBtn" type="button">⇩ Download JSON backup</button><button class="btn btn-soft" id="importBtn" type="button">＋ Restore / import backup</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+      <p class="privacy">Keep your JSON backup somewhere private. Do not upload it to your public GitHub repository. Cloud sync is a convenience, not a substitute for an occasional export.</p>
+    </section>
+  </section>
+
+  <footer class="footer">A personal archive inspired by the richness of Kabuki theatre.<br>Record the performance. Remember the moment.</footer>
+</main>
+
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <button class="active" data-tab="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+  <button data-tab="collection"><span class="nav-icon">▤</span><span>Archive</span></button>
+  <button data-tab="form"><span class="nav-icon">＋</span><span>Add</span></button>
+  <button data-tab="favorites"><span class="nav-icon">★</span><span>Favorites</span></button>
+  <button data-tab="backup"><span class="nav-icon">⇧</span><span>Backup</span></button>
+</nav>
+
 <script>
 (() => {
   'use strict';
@@ -207,138 +269,169 @@
   const form = $('watchForm');
   let records = loadRecords();
   let editingId = null;
+  let activeTab = 'home';
+  let quickFilter = 'all';
 
   function loadRecords() {
     try {
-      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      return Array.isArray(data) ? data.filter(isRecord) : [];
-    } catch (error) { return []; }
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed.filter(r => r && typeof r.id === 'string').map(migrateRecord) : [];
+    } catch { return []; }
   }
-  function isRecord(r) {
-    return r && typeof r.id === 'string' && typeof r.date === 'string' && typeof r.play === 'string' && typeof r.actors === 'string' && typeof r.medium === 'string';
+  function migrateRecord(r) {
+    return {
+      ...r,
+      date: r.date || '', play: r.play || '', actors: r.actors || '', medium: r.medium || 'Other',
+      role: r.role || '', production: r.production || '', venue: r.venue || '', url: r.url || '',
+      tags: r.tags || '', notes: r.notes || '', rating: r.rating || '', favorite: Boolean(r.favorite),
+      createdAt: r.createdAt || new Date().toISOString(), updatedAt: r.updatedAt || r.createdAt || new Date().toISOString()
+    };
   }
   function persist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
       window.dispatchEvent(new CustomEvent('kabuki:data-changed'));
       return true;
-    } catch (error) { showNotice('Could not save. Your browser storage may be full. Export a backup and try again.'); return false; }
+    } catch { showNotice('Could not save your entry. Please export a backup and check browser storage.', true); return false; }
   }
-  function showNotice(message) {
-    const n = $('notice'); n.textContent = message; n.classList.add('show');
-    window.clearTimeout(showNotice.timer); showNotice.timer = window.setTimeout(() => n.classList.remove('show'), 4200);
+  function showNotice(message, error=false) {
+    const n=$('notice'); n.textContent=message; n.classList.toggle('error',error); n.classList.add('show');
+    clearTimeout(showNotice.timer); showNotice.timer=setTimeout(()=>n.classList.remove('show'),4600);
   }
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function esc(value) { return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function localToday() { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+  function formatDate(date) { if(!date)return 'Date not recorded'; const d=new Date(date+'T12:00:00'); return Number.isNaN(d.getTime())?date:new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(d); }
+  function validHttpUrl(value) {
+    try { const u=new URL(String(value)); return (u.protocol==='https:' || u.protocol==='http:') ? u.href : ''; } catch { return ''; }
   }
-  function localToday() {
-    const d = new Date(); const offset = d.getTimezoneOffset();
-    return new Date(d.getTime() - offset * 60000).toISOString().slice(0,10);
+  function stars(value) { const n=Number(value)||0; return n ? '★'.repeat(n)+'☆'.repeat(5-n) : ''; }
+  function activeRecords() { return records.filter(r=>!r.deletedAt); }
+  function getCard(r, showActions=true) {
+    const link=validHttpUrl(r.url);
+    const tags=String(r.tags||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,8);
+    const extras=[r.venue&&`<strong>Venue:</strong> ${esc(r.venue)}`,r.production&&`<strong>Production:</strong> ${esc(r.production)}`,r.role&&`<strong>Role:</strong> ${esc(r.role)}`].filter(Boolean);
+    const actor=r.actors ? `<p class="entry-meta"><strong>Performers:</strong> ${esc(r.actors)}</p>` : '';
+    const extraHTML=extras.length?`<p class="entry-meta">${extras.join(' <span aria-hidden="true">·</span> ')}</p>`:'';
+    const note=r.notes?`<details class="entry-meta"><summary style="cursor:pointer;font-weight:800;color:#8f3029">Personal notes</summary><p style="white-space:pre-wrap;margin:7px 0 0">${esc(r.notes)}</p></details>`:'';
+    const tagHTML=tags.length?`<div class="entry-badges">${tags.map(t=>`<span class="subtag">${esc(t)}</span>`).join('')}</div>`:'';
+    const rating=r.rating?`<span style="color:#a36d24;letter-spacing:.06em;font-size:12px" aria-label="Rating ${Number(r.rating)} out of 5">${stars(r.rating)}</span>`:'';
+    const actions=showActions?`<div class="entry-actions"><button class="text-btn fav" data-action="favorite" data-id="${esc(r.id)}" aria-label="${r.favorite?'Remove from':'Add to'} favorites" title="${r.favorite?'Remove favorite':'Add favorite'}">${r.favorite?'★':'☆'}</button><button class="text-btn" data-action="edit" data-id="${esc(r.id)}">Edit</button><button class="text-btn delete" data-action="delete" data-id="${esc(r.id)}">Delete</button></div>`:'';
+    return `<article class="entry"><div class="entry-top"><div><h3 class="entry-title">${esc(r.play)}</h3><div class="entry-date">${esc(formatDate(r.date))} ${rating?`<span aria-hidden="true"> · </span>${rating}`:''}</div></div><span class="tag">${esc(r.medium)}</span></div>${actor}${extraHTML}${note}${tagHTML}<div class="entry-footer"><div class="entry-links">${link?`<a class="link-out" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${r.medium==='Online / Streaming'?'Open recording':'Open performance link'} ↗</a>`:''}</div>${actions}</div></article>`;
   }
-  function resetForm() {
-    form.reset(); $('watchDate').value = localToday(); editingId = null;
-    $('formTitle').textContent = 'Add a viewing'; $('saveBtn').textContent = '＋ Add to watch log'; $('cancelBtn').hidden = true;
+  function emptyBlock(title,copy,mark='歌') { return `<div class="empty"><div class="symbol">${mark}</div><strong>${title}</strong><p>${copy}</p></div>`; }
+  function renderStats() {
+    const a=activeRecords();
+    $('totalCount').textContent=a.length;
+    $('liveCount').textContent=a.filter(r=>r.medium==='Live').length;
+    $('favoriteCount').textContent=a.filter(r=>r.favorite).length;
+    $('uniqueCount').textContent=new Set(a.map(r=>r.play.trim().toLocaleLowerCase())).size;
   }
-  function formatDate(date) {
-    if (!date) return 'Date not set';
-    const d = new Date(date + 'T12:00:00');
-    return Number.isNaN(d.getTime()) ? date : new Intl.DateTimeFormat(undefined, {day:'numeric', month:'short', year:'numeric'}).format(d);
+  function sortedRecords(list,order) {
+    return [...list].sort((a,b)=>{
+      if(order==='oldest') return (a.date||'').localeCompare(b.date||'');
+      if(order==='title') return a.play.localeCompare(b.play);
+      if(order==='rating') return (Number(b.rating)||0)-(Number(a.rating)||0) || (b.date||'').localeCompare(a.date||'');
+      return (b.date||'').localeCompare(a.date||'') || (b.createdAt||'').localeCompare(a.createdAt||'');
+    });
   }
   function render() {
-    const activeRecords = records.filter(r => !r.deletedAt);
-    $('totalCount').textContent = activeRecords.length;
-    $('liveCount').textContent = activeRecords.filter(r => r.medium === 'Live').length;
-    $('uniqueCount').textContent = new Set(activeRecords.map(r => r.play.trim().toLocaleLowerCase())).size;
-    const query = $('search').value.trim().toLocaleLowerCase();
-    const medium = $('filterMedium').value;
-    const shown = activeRecords.filter(r => (medium === 'All' || r.medium === medium) && (!query || `${r.play} ${r.actors} ${r.medium} ${r.date}`.toLocaleLowerCase().includes(query)))
-      .sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
-    $('entryCount').textContent = `${shown.length} of ${activeRecords.length} ${activeRecords.length === 1 ? 'entry' : 'entries'}`;
-    if (!shown.length) {
-      $('entryList').innerHTML = records.length
-        ? '<div class="empty"><div class="symbol">⌕</div><strong>No matching plays</strong><p>Try a different search or medium.</p></div>'
-        : '<div class="empty"><div class="symbol">歌</div><strong>Your watch log is waiting</strong><p>Add your first Kabuki viewing using the form above.</p></div>';
-      return;
-    }
-    $('entryList').innerHTML = shown.map(r => `
-      <article class="entry">
-        <div class="entry-top"><div><h3>${escapeHTML(r.play)}</h3><div class="entry-date">${escapeHTML(formatDate(r.date))}</div></div><span class="tag">${escapeHTML(r.medium)}</span></div>
-        <p class="actors"><strong>Actors:</strong> ${r.actors.trim() ? escapeHTML(r.actors) : '<span style="color:#a99d91">Not recorded</span>'}</p>
-        <div class="entry-actions"><button class="text-btn" type="button" data-action="edit" data-id="${escapeHTML(r.id)}">Edit</button><button class="text-btn delete" type="button" data-action="delete" data-id="${escapeHTML(r.id)}">Delete</button></div>
-      </article>`).join('');
+    renderStats();
+    const all=sortedRecords(activeRecords(),'newest');
+    $('recentList').innerHTML=all.length?all.slice(0,3).map(r=>getCard(r,false)).join(''):emptyBlock('Your archive is waiting','Record your first Kabuki performance to begin a collection.','隈');
+    const q=$('search').value.trim().toLocaleLowerCase(); const medium=$('filterMedium').value; const order=$('sortOrder').value;
+    let shown=activeRecords().filter(r=>{
+      const hay=[r.play,r.actors,r.medium,r.date,r.role,r.production,r.venue,r.url,r.tags,r.notes].join(' ').toLocaleLowerCase();
+      return (medium==='All'||r.medium===medium) && (!q||hay.includes(q)) && (quickFilter!=='favorites'||r.favorite) && (quickFilter!=='withlink'||Boolean(validHttpUrl(r.url)));
+    });
+    shown=sortedRecords(shown,order);
+    $('entryCount').textContent=`${shown.length} of ${activeRecords().length} ${activeRecords().length===1?'entry':'entries'}`;
+    $('entryList').innerHTML=shown.length?shown.map(r=>getCard(r,true)).join(''):emptyBlock('No performances found','Try another search or filter, or add a new viewing.','⌕');
+    const favs=sortedRecords(activeRecords().filter(r=>r.favorite),'newest');
+    $('favoriteEntryCount').textContent=`${favs.length} ${favs.length===1?'favorite':'favorites'}`;
+    $('favoriteList').innerHTML=favs.length?favs.map(r=>getCard(r,true)).join(''):emptyBlock('No favorites yet','Tap the star on any performance to save it here.','☆');
+    document.querySelectorAll('[data-quick-filter]').forEach(b=>b.classList.toggle('active',b.dataset.quickFilter===quickFilter));
   }
-  form.addEventListener('submit', event => {
+  function setTab(name) {
+    activeTab=name;
+    document.querySelectorAll('.tab-page').forEach(el=>el.hidden=el.id!==`tab-${name}`);
+    document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===name));
+    if(name==='collection') render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function resetForm() {
+    form.reset(); $('watchDate').value=localToday(); editingId=null;
+    $('formTitle').textContent='Record a viewing'; $('saveBtn').textContent='Save to my archive'; $('cancelBtn').hidden=true;
+  }
+  function editRecord(record) {
+    editingId=record.id; $('watchDate').value=record.date||''; $('medium').value=record.medium||'Other';
+    $('playName').value=record.play||''; $('actors').value=record.actors||''; $('role').value=record.role||'';
+    $('production').value=record.production||''; $('venue').value=record.venue||''; $('rating').value=record.rating||'';
+    $('watchUrl').value=record.url||''; $('tags').value=record.tags||''; $('notes').value=record.notes||''; $('favorite').checked=Boolean(record.favorite);
+    $('formTitle').textContent='Edit performance'; $('saveBtn').textContent='Save changes'; $('cancelBtn').hidden=false;
+    setTab('form');
+  }
+  document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.go)));
+  document.querySelectorAll('[data-quick-filter]').forEach(el=>el.addEventListener('click',()=>{quickFilter=el.dataset.quickFilter;setTab('collection');render();}));
+
+  form.addEventListener('submit',event=>{
     event.preventDefault();
-    const date = $('watchDate').value;
-    const play = $('playName').value.trim();
-    if (!date || !play) { showNotice('Please enter a watch date and play name.'); return; }
-    const wasEditing = editingId !== null;
-    const now = new Date().toISOString();
-    const entry = { id: editingId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`), date, play, actors: $('actors').value.trim(), medium: $('medium').value, createdAt: now, updatedAt: now };
-    if (editingId) {
-      const old = records.find(r => r.id === editingId);
-      if (old) entry.createdAt = old.createdAt || now;
-      records = records.map(r => r.id === editingId ? entry : r);
-    } else records.push(entry);
-    if (persist()) { resetForm(); render(); showNotice(wasEditing ? 'Viewing updated.' : 'Viewing added to your log.'); }
+    const date=$('watchDate').value,play=$('playName').value.trim(),url=$('watchUrl').value.trim();
+    if(!date||!play){showNotice('Please enter the date watched and the play title.',true);return;}
+    if(url&&!validHttpUrl(url)){showNotice('Please use a complete http:// or https:// link.',true);return;}
+    const now=new Date().toISOString(); const old=editingId?records.find(r=>r.id===editingId):null;
+    const entry={id:editingId||(crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`),date,play,actors:$('actors').value.trim(),medium:$('medium').value,role:$('role').value.trim(),production:$('production').value.trim(),venue:$('venue').value.trim(),rating:$('rating').value,url:validHttpUrl(url),tags:$('tags').value.trim(),notes:$('notes').value.trim(),favorite:$('favorite').checked,createdAt:old?.createdAt||now,updatedAt:now};
+    if(old) records=records.map(r=>r.id===editingId?entry:r); else records.push(entry);
+    if(persist()){resetForm();render();setTab('collection');showNotice(old?'Performance updated.':'Performance added to your archive.');}
   });
-  $('cancelBtn').addEventListener('click', resetForm);
-  $('entryList').addEventListener('click', event => {
-    const button = event.target.closest('button[data-action]'); if (!button) return;
-    const record = records.find(r => r.id === button.dataset.id); if (!record) return;
-    if (button.dataset.action === 'edit') {
-      editingId = record.id; $('watchDate').value = record.date; $('playName').value = record.play; $('actors').value = record.actors; $('medium').value = record.medium;
-      $('formTitle').textContent = 'Edit viewing'; $('saveBtn').textContent = 'Save changes'; $('cancelBtn').hidden = false;
-      $('watchDate').focus(); window.scrollTo({top:0, behavior:'smooth'});
-    } else if (button.dataset.action === 'delete' && window.confirm(`Delete “${record.play}” from your watch log?`)) {
-      const now = new Date().toISOString();
-      records = records.map(r => r.id === record.id ? { ...r, deletedAt: now, updatedAt: now } : r);
-      persist(); if (editingId === record.id) resetForm(); render(); showNotice('Viewing deleted.');
-    }
-  });
-  $('search').addEventListener('input', render);
-  $('filterMedium').addEventListener('change', render);
-  window.addEventListener('kabuki:cloud-update', () => { records = loadRecords(); render(); });
-
-  function download(filename, content, type) {
-    const blob = new Blob([content], {type}); const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('cancelBtn').addEventListener('click',()=>{resetForm();setTab('collection');});
+  function handleEntryClick(event) {
+    const button=event.target.closest('button[data-action]'); if(!button)return;
+    const record=records.find(r=>r.id===button.dataset.id); if(!record)return;
+    if(button.dataset.action==='edit'){editRecord(record);return;}
+    const now=new Date().toISOString();
+    if(button.dataset.action==='favorite') { records=records.map(r=>r.id===record.id?{...r,favorite:!r.favorite,updatedAt:now}:r); persist();render();showNotice(record.favorite?'Removed from favorites.':'Added to favorites.');return; }
+    if(button.dataset.action==='delete'&&window.confirm(`Move “${record.play}” out of your archive?`)) { records=records.map(r=>r.id===record.id?{...r,deletedAt:now,updatedAt:now}:r);persist();if(editingId===record.id)resetForm();render();showNotice('Performance removed from your archive.'); }
   }
-  $('csvBtn').addEventListener('click', () => {
-    const activeRecords = records.filter(r => !r.deletedAt);
-    if (!activeRecords.length) { showNotice('There are no entries to export yet.'); return; }
-    const quote = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
-    const csv = [['Watch date','Play name','Actors','Medium'], ...activeRecords.map(r => [r.date,r.play,r.actors,r.medium])].map(row => row.map(quote).join(',')).join('\r\n');
-    download('kabuki-watch-log.csv', '\ufeff' + csv, 'text/csv;charset=utf-8');
-  });
-  $('jsonBtn').addEventListener('click', () => {
-    const activeRecords = records.filter(r => !r.deletedAt);
-    download('kabuki-watch-log-backup.json', JSON.stringify({app:'Kabuki Watch Log',version:1,exportedAt:new Date().toISOString(),records:activeRecords}, null, 2), 'application/json');
-  });
-  $('importBtn').addEventListener('click', () => $('importFile').click());
-  $('importFile').addEventListener('change', async event => {
-    const file = event.target.files && event.target.files[0]; if (!file) return;
-    try {
-      const parsed = JSON.parse(await file.text());
-      const incoming = Array.isArray(parsed) ? parsed : parsed.records;
-      if (!Array.isArray(incoming) || !incoming.every(isRecord)) throw new Error('Invalid format');
-      if (!window.confirm(`Restore ${incoming.length} entries? This replaces the entries currently in this browser.`)) return;
-      const now = new Date().toISOString();
-      const restored = incoming.map(r => ({ ...r, createdAt: r.createdAt || now, updatedAt: now, deletedAt: undefined }));
-      const incomingIds = new Set(restored.map(r => r.id));
-      const removed = records.filter(r => !r.deletedAt && !incomingIds.has(r.id)).map(r => ({ ...r, deletedAt: now, updatedAt: now }));
-      records = [...restored, ...records.filter(r => r.deletedAt && !incomingIds.has(r.id)), ...removed];
-      if (persist()) { render(); showNotice('Backup restored.'); }
-    } catch (error) { showNotice('That backup file could not be read. Choose a Kabuki Watch Log JSON backup.'); }
-    finally { event.target.value = ''; }
-  });
+  $('entryList').addEventListener('click',handleEntryClick); $('favoriteList').addEventListener('click',handleEntryClick);
+  ['search','filterMedium','sortOrder'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+  window.addEventListener('kabuki:cloud-update',()=>{records=loadRecords();render();});
 
-  $('watchDate').value = localToday();
-  render();
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  function download(filename,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+  $('csvBtn').addEventListener('click',()=>{
+    const a=activeRecords();if(!a.length){showNotice('There are no performances to export yet.');return;}
+    const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const columns=['Watch date','Play / production','Actors','Medium','Role / character','Production company','Theatre / venue','Rating','Recording link','Tags','Personal notes','Favorite'];
+    const rows=a.map(r=>[r.date,r.play,r.actors,r.medium,r.role,r.production,r.venue,r.rating,r.url,r.tags,r.notes,r.favorite?'Yes':'No']);
+    download('kabuki-watch-log.csv','\ufeff'+[columns,...rows].map(row=>row.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+  });
+  $('jsonBtn').addEventListener('click',()=>download('kabuki-watch-log-backup.json',JSON.stringify({app:'Kabuki Watch Log',version:2,exportedAt:new Date().toISOString(),records:activeRecords()},null,2),'application/json'));
+  $('importBtn').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    try{
+      const parsed=JSON.parse(await file.text());const incoming=Array.isArray(parsed)?parsed:parsed.records;
+      if(!Array.isArray(incoming)||!incoming.every(r=>r&&typeof r==='object'&&typeof (r.id||'')==='string'&&typeof (r.play||'')==='string'))throw new Error('Invalid backup');
+      if(!window.confirm(`Import ${incoming.length} performances? Matching IDs will be updated; other records will be added.`))return;
+      const now=new Date().toISOString(),map=new Map(records.map(r=>[r.id,r]));
+      incoming.forEach(raw=>{const r=migrateRecord(raw);const previous=map.get(r.id);map.set(r.id,{...previous,...r,createdAt:previous?.createdAt||r.createdAt||now,updatedAt:now,deletedAt:undefined});});
+      records=[...map.values()];if(persist()){render();showNotice('Backup imported successfully.');}
+    }catch{showNotice('Could not read that backup. Please choose a Kabuki Watch Log JSON file.',true);}
+    finally{event.target.value='';}
+  });
+  // Mirror the Firebase sync status in the compact header indicator.
+  const cloudBadgeEl = $('cloudBadge');
+  if (cloudBadgeEl && 'MutationObserver' in window) {
+    const syncObserver = new MutationObserver(() => {
+      const connected = cloudBadgeEl.textContent.trim().toLowerCase() === 'connected';
+      $('cloudDot').classList.toggle('connected', connected);
+      $('cloudMiniStatus').textContent = connected ? 'Cloud synced' : 'Local archive';
+      cloudBadgeEl.classList.toggle('connected', connected);
+    });
+    syncObserver.observe(cloudBadgeEl, { childList: true, characterData: true, subtree: true });
   }
+  $('watchDate').value=localToday();render();
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
 </script>
 <script type="module" src="./firebase-sync.js"></script>
