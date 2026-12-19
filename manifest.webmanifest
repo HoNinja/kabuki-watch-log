@@ -1,7 +1,7 @@
 {
-  "name": "Kabuki Watch Log — The Stage Archive",
-  "short_name": "Kabuki Log",
-  "description": "A personal archive of Kabuki performances, productions and recordings.",
+  "name": "Kabuki Watch Log — The Complete Stage Archive",
+  "short_name": "Kabuki Archive",
+  "description": "A personal Kabuki watchlist, performance archive, actor directory, theatre trail and keepsake collection.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,8 +9,23 @@
   "background_color": "#f3e8d5",
   "theme_color": "#241512",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
-    { "src": "kumadori-emblem.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kumadori-emblem.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
