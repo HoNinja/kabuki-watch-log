@@ -195,14 +195,14 @@ export class KabukiPostwarLookup {
         <div class="kpl-heading">
           <div class="kpl-kicker">POST-WAR ARCHIVE · 1945–PRESENT</div>
           <h2 id="kpl-title">Find a Kabuki production</h2>
-          <p>Enter the title and the original production year and month. Search official archives, compare any authorised data feeds, then confirm the record before adding it to your watch log.</p>
+          <p>Enter the title and original production year/month. This opens the official archive search pages; it does not automatically import their protected records. Enter the details you verify in the candidate form, select “Use these details”, then save the completed entry below.</p>
         </div>
-        <form class="kpl-search-form" novalidate>
+        <div class="kpl-search-form" role="group" aria-label="Search post-war Kabuki archives">
           <label class="kpl-field kpl-field-title"><span>Play / production title</span><input name="title" type="text" autocomplete="off" required maxlength="180" placeholder="e.g. Kanadehon Chūshingura / 仮名手本忠臣蔵"></label>
           <label class="kpl-field"><span>Production year</span><input name="year" type="number" inputmode="numeric" min="1945" max="${CURRENT_YEAR}" required placeholder="e.g. 1985"></label>
           <label class="kpl-field"><span>Production month</span><select name="month" required><option value="">Month</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, '0')} — ${new Date(2000, i, 1).toLocaleString('en', { month: 'long' })}</option>`).join('')}</select></label>
-          <button class="kpl-button kpl-button-search" type="submit">Search archives</button>
-        </form>
+          <button class="kpl-button kpl-button-search" type="button" data-search-archives>Search archives</button>
+        </div>
         <p class="kpl-date-note"><strong>Important:</strong> These fields describe the original stage production, not the date you watched a DVD or online video.</p>
         <div class="kpl-status" role="status" aria-live="polite"></div>
         <section class="kpl-api-results" aria-live="polite" hidden>
@@ -215,7 +215,7 @@ export class KabukiPostwarLookup {
         </section>
         <section class="kpl-manual-section" hidden>
           <div class="kpl-section-heading"><div><span class="kpl-kicker">MANUAL SOURCE CAPTURE</span><h3>Add a candidate you found</h3></div></div>
-          <form class="kpl-candidate-form" novalidate>
+          <div class="kpl-candidate-form" role="group" aria-label="Enter archive candidate details">
             <label class="kpl-field"><span>Exact title shown by the archive</span><input name="productionTitle" required maxlength="240"></label>
             <label class="kpl-field"><span>Scene / alternate title</span><input name="sceneTitle" maxlength="240"></label>
             <label class="kpl-field"><span>Theatre / venue</span><input name="theatre" maxlength="240"></label>
@@ -224,8 +224,8 @@ export class KabukiPostwarLookup {
             <label class="kpl-field"><span>Source name</span><input name="sourceName" maxlength="160" placeholder="e.g. Kabuki Performance Database"></label>
             <label class="kpl-field"><span>Source record URL</span><input name="sourceUrl" type="url" maxlength="1000" placeholder="https://..."></label>
             <label class="kpl-field"><span>Source notes</span><textarea name="notes" rows="3" placeholder="What did the source actually say? Note any uncertainty."></textarea></label>
-            <div class="kpl-form-actions"><button class="kpl-button kpl-button-primary" type="submit">Add candidate for confirmation</button><button class="kpl-button kpl-button-secondary" type="button" data-cancel-manual>Cancel</button></div>
-          </form>
+            <div class="kpl-form-actions"><button class="kpl-button kpl-button-primary" type="button" data-submit-candidate>Add candidate for confirmation</button><button class="kpl-button kpl-button-secondary" type="button" data-cancel-manual>Cancel</button></div>
+          </div>
         </section>
         <section class="kpl-manual-list-section" hidden>
           <div class="kpl-section-heading"><div><span class="kpl-kicker">CANDIDATES</span><h3>Review before using</h3></div><button class="kpl-button kpl-button-secondary" type="button" data-add-manual>Add another candidate</button></div>
@@ -244,22 +244,24 @@ export class KabukiPostwarLookup {
     this.matchGrid = this.root.querySelector('.kpl-match-grid');
     this.manualList = this.root.querySelector('.kpl-manual-list');
 
-    this.form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      this.search();
-    });
     this.root.addEventListener('click', (event) => this.handleClick(event));
-    this.root.querySelector('.kpl-candidate-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      this.addManualCandidate(event.currentTarget);
+    this.root.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.target.tagName === 'TEXTAREA') return;
+      if (event.target.closest('.kpl-search-form')) {
+        event.preventDefault();
+        this.search();
+      } else if (event.target.closest('.kpl-candidate-form')) {
+        event.preventDefault();
+        this.addManualCandidate(this.root.querySelector('.kpl-candidate-form'));
+      }
     });
   }
 
   readInput() {
-    const values = new FormData(this.form);
-    const title = cleanText(values.get('title'), 180);
-    const year = Number(values.get('year'));
-    const month = Number(values.get('month'));
+    const value = (name) => this.form.querySelector(`[name="${name}"]`)?.value ?? '';
+    const title = cleanText(value('title'), 180);
+    const year = Number(value('year'));
+    const month = Number(value('month'));
     if (!title) throw new Error('Enter the play or production title.');
     if (!Number.isInteger(year) || year < 1945 || year > CURRENT_YEAR) {
       throw new Error(`Enter a production year from 1945 to ${CURRENT_YEAR}.`);
@@ -286,7 +288,7 @@ export class KabukiPostwarLookup {
     this.matchGrid.innerHTML = '';
 
     if (!this.adapters.length) {
-      this.status.textContent += ' No official machine-readable API connection is configured yet, so the public archives are opened as direct search pages rather than scraped.';
+      this.status.textContent += ' No authorised automatic data feed is connected. Open a source below, verify its record, enter the details in “Enter a source record manually”, and use the candidate to fill this entry.';
       return;
     }
 
@@ -328,17 +330,24 @@ export class KabukiPostwarLookup {
 
   addManualCandidate(form) {
     if (!this.lastInput) return;
-    const values = new FormData(form);
-    const rawCast = cleanText(values.get('cast'), 4000);
+    const value = (name) => form.querySelector(`[name="${name}"]`)?.value ?? '';
+    const productionTitle = cleanText(value('productionTitle'), 240);
+    if (!productionTitle) {
+      this.status.textContent = 'Enter the exact title shown in the archive before adding a candidate.';
+      this.status.className = 'kpl-status kpl-error';
+      form.querySelector('[name="productionTitle"]')?.focus();
+      return;
+    }
+    const rawCast = cleanText(value('cast'), 4000);
     const cast = rawCast.split(/\r?\n/).map((line) => {
       const parts = line.split(/\s+[—–-]\s+/);
       return { actor: cleanText(parts[0], 180), role: cleanText(parts.slice(1).join(' — '), 180) };
     }).filter((item) => item.actor);
-    const notes = cleanText(values.get('notes'), 3000);
+    const notes = cleanText(value('notes'), 3000);
     const manual = normaliseCandidate({
-      sourceId: 'manual', sourceName: cleanText(values.get('sourceName'), 160) || 'Manual archive notes',
-      sourceUrl: values.get('sourceUrl'), productionTitle: values.get('productionTitle'),
-      sceneTitle: values.get('sceneTitle'), theatre: values.get('theatre'), productionCompany: values.get('productionCompany'), cast, notes
+      sourceId: 'manual', sourceName: cleanText(value('sourceName'), 160) || 'Manual archive notes',
+      sourceUrl: value('sourceUrl'), productionTitle,
+      sceneTitle: value('sceneTitle'), theatre: value('theatre'), productionCompany: value('productionCompany'), cast, notes
     }, this.lastInput, 'Manual archive notes');
     manual.sourceId = 'manual';
     manual.sourceName = manual.sourceName || 'Manual archive notes';
@@ -346,7 +355,7 @@ export class KabukiPostwarLookup {
     manual.requiresConfirmation = true;
     this.matches.push(manual);
     this.renderManualList();
-    form.reset();
+    form.querySelectorAll('input, textarea').forEach((input) => { input.value = ''; });
     this.manualSection.hidden = true;
   }
 
@@ -357,6 +366,16 @@ export class KabukiPostwarLookup {
   }
 
   handleClick(event) {
+    const searchButton = event.target.closest('[data-search-archives]');
+    if (searchButton) {
+      this.search();
+      return;
+    }
+    const candidateButton = event.target.closest('[data-submit-candidate]');
+    if (candidateButton) {
+      this.addManualCandidate(this.root.querySelector('.kpl-candidate-form'));
+      return;
+    }
     const copyButton = event.target.closest('[data-copy]');
     if (copyButton) {
       this.copyText(copyButton.dataset.copy, copyButton);
@@ -411,10 +430,21 @@ export class KabukiPostwarLookup {
       originalProductionDate: `${match.productionYear}-${String(match.productionMonth).padStart(2, '0')}`,
       watchDate: null
     };
-    this.root.dispatchEvent(new CustomEvent('kabuki:production-selected', { bubbles: true, detail }));
-    if (typeof this.options.onConfirm === 'function') this.options.onConfirm(detail);
-    this.status.textContent = 'Candidate selected. The host app can now copy these fields into your entry form. The production record remains marked as user-confirmed.';
-    this.status.className = 'kpl-status kpl-success';
+    try {
+      this.root.dispatchEvent(new CustomEvent('kabuki:production-selected', { bubbles: true, detail }));
+      if (typeof this.options.onConfirm === 'function') this.options.onConfirm(detail);
+      this.status.textContent = 'Details copied into the entry form. Review the fields below, then select “Save to my archive” to store the record. The lookup does not save automatically.';
+      this.status.className = 'kpl-status kpl-success';
+      const saveButton = document.getElementById('saveBtn');
+      if (saveButton) {
+        saveButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        saveButton.focus({ preventScroll: true });
+      }
+    } catch (error) {
+      console.error('Could not transfer the selected Kabuki production into the entry form:', error);
+      this.status.textContent = `The candidate was selected, but the entry form could not be filled: ${error.message || 'unknown error'}. Please check the entry form and try again.`;
+      this.status.className = 'kpl-status kpl-error';
+    }
   }
 }
 
