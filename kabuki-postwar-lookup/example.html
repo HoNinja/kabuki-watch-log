@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171414">
+  <title>Kabuki Post-war Production Lookup — Demo</title>
+  <link rel="stylesheet" href="./kabuki-postwar-lookup.css">
+</head>
+<body style="margin:0;padding:16px;background:#100e0e;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <main style="max-width:1100px;margin:0 auto">
+    <div id="kabuki-postwar-lookup"></div>
+  </main>
+  <script type="module">
+    import { mountKabukiPostwarLookup } from './kabuki-postwar-lookup.js';
+    mountKabukiPostwarLookup('#kabuki-postwar-lookup', {
+      onConfirm(record) {
+        console.log('Confirmed production candidate:', record);
+        alert(`Selected: ${record.productionTitle} (${record.originalProductionDate}). See the browser console for the structured record.`);
+      }
+    });
+  </script>
+</body>
+</html>
