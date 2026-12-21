@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#241512">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./kabuki-postwar-lookup/kabuki-postwar-lookup.css">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kabuki Log">
-  <meta name="description" content="A personal Kabuki performance journal, theatre visit diary, actor directory and stage archive.">
+  <meta name="description" content="A personal Kabuki performance journal, theatre visit diary, actor directory and role archive.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -188,11 +187,16 @@
     .modal-head button{border:0;background:#2c1b15;color:#f8ecd5;border-radius:9px;padding:8px 12px}
     .status-tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:850;background:#e8e1ca;color:#68552f}
     .status-tag.planned{background:#f2e3c9;color:#875d20}
-    .entry-actor{border:0;background:transparent;padding:0;color:#8e3029;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font:inherit}
+    .entry-actor,.entry-role{border:0;background:transparent;padding:0;color:#8e3029;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font:inherit}
+    .cast-list{margin:5px 0 0;padding-left:20px;display:grid;gap:3px}
+    .cast-list li{padding-left:2px}
+    .cast-role{font-weight:750;color:#49352a}
+    .cast-actor-link{font-size:10px;margin-left:5px;color:#8e3029}
+    #castAssignments{min-height:132px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
     .inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
     .danger-note{font-size:10px;color:#8d3c31;line-height:1.5}
     @media(max-width:780px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:540px){.explore-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.attachment-tools{grid-template-columns:1fr 1fr}.attachment-tools input{grid-column:1/-1}.db-panel{align-items:flex-start;flex-direction:column}.timeline-month{grid-template-columns:70px 1fr}.profile-card h3,.theatre-card h3{font-size:16px}.attachment-item{width:96px}.attachment-item img{height:68px}}
+    @media(max-width:540px){.explore-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.attachment-tools{grid-template-columns:1fr 1fr}.attachment-tools input{grid-column:1/-1}.timeline-month{grid-template-columns:70px 1fr}.profile-card h3,.theatre-card h3{font-size:16px}.attachment-item{width:96px}.attachment-item img{height:68px}}
 
     .theatre-map-frame{border:1px solid #dfcfb7;border-radius:16px;overflow:hidden;background:#efe6d6;margin:12px 0 16px}
     #theatreArchiveMap{height:clamp(330px,52vh,560px);width:100%;background:#e8dfcf}
@@ -244,7 +248,7 @@
       <div>
         <div class="eyebrow">A living archive of the stage</div>
         <h1>Kabuki<br>Watch Log</h1>
-        <p class="hero-copy">Every performance leaves a trace. Keep the actors, stories, theatres and moments you want to remember.</p>
+        <p class="hero-copy">Every performance leaves a trace. Record each role and performer, then explore their profiles and histories.</p>
         <div class="hero-meta"><span class="hero-chip">Record</span><span class="hero-chip">Explore</span><span class="hero-chip">Remember</span></div>
         <div class="hero-actions"><button class="btn btn-gold" data-go="form" type="button">＋ Record a viewing</button><button class="btn btn-ghost-light" data-go="form" data-new-type="theatreVisit" type="button">＋ Theatre visit</button><button class="btn btn-ghost-light" data-go="watchlist" type="button">Want to watch</button></div>
       </div>
@@ -290,7 +294,6 @@
           <p class="small-note" style="margin:11px 0 0">Your viewing notes and compressed keepsake images sync to your private Firebase account. Cloud sync is optional.</p>
         </section>
         <section class="panel side-note"><div class="section-kicker">A little prompt</div><h3>What made it memorable?</h3><p>Capture the actor, a striking mie pose, the music, stagecraft or a detail you want to revisit. Your notes make this archive uniquely yours.</p><button class="btn btn-soft btn-mini" data-go="guide" type="button" style="margin-top:12px">Explore Kabuki terms ↗</button></section>
-        <section class="panel side-note"><div class="section-kicker">Research companion</div><h3>KabukiDB</h3><p>Look up plays, actors and theatre performance histories in the Kabuki performance database.</p><div class="inline-actions"><a class="db-link" href="https://kabukidb.net/play" target="_blank" rel="noopener noreferrer">Search plays ↗</a><a class="db-link" href="https://kabukidb.net/actor" target="_blank" rel="noopener noreferrer">Search actors ↗</a></div></section>
       </aside>
     </div>
   </section>
@@ -313,9 +316,10 @@
 
   <section id="tab-explore" class="tab-page" hidden>
     <section class="panel">
-      <div class="panel-head"><div><div class="section-kicker">The wider stage</div><h2>Explore your archive</h2></div><span class="small-note">People · productions · places · time</span></div>
+      <div class="panel-head"><div><div class="section-kicker">The wider stage</div><h2>Explore your archive</h2></div><span class="small-note">Actors · roles · productions · places · time</span></div>
       <div class="explore-tabs">
         <button class="explore-chip active" data-explore-view="actors">Actor profiles</button>
+        <button class="explore-chip" data-explore-view="roles">Role profiles</button>
         <button class="explore-chip" data-explore-view="productions">Production history</button>
         <button class="explore-chip" data-explore-view="theatres">Theatre map</button>
         <button class="explore-chip" data-explore-view="timeline">Viewing timeline</button>
@@ -334,16 +338,14 @@
           <div class="field" id="statusField"><label for="recordStatus">Archive status</label><select id="recordStatus"><option value="watched">Watched</option><option value="planned">Want to watch</option></select></div>
           <div class="field"><label for="watchDate" id="dateLabel">Date watched *</label><input id="watchDate" type="date" required></div>
           <div class="field performance-only"><label for="originalPerformanceDate">Exact original performance date (if known)</label><input id="originalPerformanceDate" type="date"><p class="field-help">Only enter a day when the exact performance date is known. The original production month is stored separately.</p></div>
-          <div class="field performance-only"><label for="productionMonth">Original production year and month</label><input id="productionMonth" type="month" min="1945-01"><p class="field-help">The month the production was staged, not the date you watched the recording or its upload date. You can fill this using the archive lookup below.</p></div>
+          <div class="field performance-only"><label for="productionMonth">Original production year and month</label><input id="productionMonth" type="month" min="1945-01"><p class="field-help">The month the production was staged, not the date you watched the recording or its upload date. Enter it manually when known.</p></div>
           <div class="field performance-only"><label for="medium">Viewing medium</label><select id="medium"><option>Live</option><option>DVD / Blu-ray</option><option>Online / Streaming</option><option>TV / Broadcast</option><option>Cinema</option><option>Other</option></select></div>
           <div class="field performance-only"><label for="rating">Your rating</label><select id="rating"><option value="">Not rated</option><option value="5">★★★★★ — Outstanding</option><option value="4">★★★★☆ — Excellent</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Not for me</option></select></div>
           <div class="field full performance-only"><label for="playName">Play / production title *</label><input id="playName" type="text" placeholder="e.g. Kanadehon Chūshingura" maxlength="180" required></div>
-          <div class="field full performance-only"><div class="db-panel"><div><strong>Post-war production research</strong><p>Prepare searches of official Kabuki archives using the play title and original production year/month. Verified details can then be copied into this entry for you to review and save.</p></div><a id="kabukiDbSearchLink" class="db-link" href="https://kabukidb.net/play" target="_blank" rel="noopener noreferrer">Search KabukiDB records ↗</a></div><div id="kabuki-postwar-lookup"></div><p class="lookup-note">Important: the archive websites open separately and do not automatically send their records back to this app. After checking a source, enter the details in the candidate form, choose “Use these details”, review the entry, and click “Save to my archive”. Your watch date remains separate from the original production month.</p><input type="hidden" id="productionSceneTitle"><input type="hidden" id="productionSourceName"><input type="hidden" id="productionSourceUrl"><input type="hidden" id="productionConfirmedAt"><input type="hidden" id="productionMatchConfidence"><input type="hidden" id="productionConfirmedByUser"></div>
-          <div class="field full performance-only"><label for="actors">Actors / performers</label><textarea id="actors" placeholder="Actor names, separated by commas" maxlength="1800"></textarea><p class="field-help">Separate performers with commas, semicolons or new lines. Each name becomes a profile in your Actor Directory.</p></div>
+          <div class="field full performance-only"><label for="castAssignments">Roles / characters = actors / performers</label><textarea id="castAssignments" rows="5" placeholder="白拍子花子 = [坂東玉三郎(5代目)](http://www.kabuki.ne.jp/meikandb/meikan/actor/182)
+白拍子花子 = [尾上菊之助(5代目)](http://www.kabuki.ne.jp/meikandb/meikan/actor/78)" maxlength="6000"></textarea><p class="field-help">Enter one assignment per line in the format <strong>role = actor</strong>. You can paste a Markdown actor link as shown. Each saved performer creates or updates an Actor Profile, and each role creates a Role Profile. Use another line when multiple actors portray the same role.</p></div>
           <div class="field"><label for="venue">Theatre / venue</label><input id="venue" type="text" placeholder="e.g. Kabukiza Theatre" autocomplete="off"><p class="field-help" id="venueHelp">Enter the theatre name. When you leave this field, the app will try to locate the venue automatically.</p><div class="inline-actions"><button class="btn btn-soft btn-mini" id="autoLocateVenueBtn" type="button">⌖ Find theatre automatically</button><button class="btn btn-soft btn-mini" id="pinVenueBtn" type="button">Adjust pin on map</button></div><div class="pin-status" id="venuePinStatus" aria-live="polite">Location not pinned yet</div><div class="geocode-choice-panel" id="venueGeocodeChoices" hidden><label for="venueGeocodeSelect">Several possible matches were found. Choose the correct theatre:</label><select id="venueGeocodeSelect"></select><button class="btn btn-primary btn-mini" id="useGeocodeChoice" type="button">Use selected theatre</button></div></div>
           <div class="field visit-only"><label for="visitType">Type of visit</label><select id="visitType"><option value="General visit">General visit</option><option value="Guided tour">Guided tour</option><option value="Theatre tour">Theatre tour</option><option value="Exhibition / museum">Exhibition / museum</option><option value="Backstage visit">Backstage visit</option><option value="Other">Other</option></select></div>
-          <div class="field performance-only"><label for="role">Role(s) / character(s)</label><input id="role" type="text" placeholder="e.g. Yuranosuke"></div>
-          <div class="field performance-only"><label for="production">Production company / troupe</label><input id="production" type="text" placeholder="e.g. Shochiku"></div>
           <div class="field full performance-only"><label for="watchUrl">Recording / streaming link</label><input id="watchUrl" type="url" inputmode="url" placeholder="https://…"><p class="field-help">Paste a link to the performance, replay or official production page.</p></div>
           <div class="field full performance-only"><label for="tags">Tags / style</label><input id="tags" type="text" placeholder="e.g. aragoto, dance, sewamono, historical drama"><p class="field-help">Separate tags with commas to make them searchable.</p></div>
           <div class="field full"><label for="notes" id="notesLabel">Personal notes / memorable moments</label><textarea id="notes" placeholder="What stood out? Favorite scene, acting, music, costume, staging…" maxlength="4000"></textarea></div>
@@ -409,6 +411,7 @@
   let quickFilter = 'all';
   let exploreView = 'actors';
   let selectedActor = '';
+  let selectedRole = '';
   let pendingAttachments = [];
   let originalAttachmentIds = [];
   let newAttachmentIds = [];
@@ -438,7 +441,7 @@
     try { const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(parsed)?parsed.filter(r=>r&&typeof r.id==='string').map(migrateRecord):[]; } catch { return []; }
   }
   function migrateRecord(r) {
-    return {...r,recordType:r.recordType==='theatreVisit'?'theatreVisit':'performance',date:r.date||'',originalPerformanceDate:r.originalPerformanceDate||'',productionMonth:r.productionMonth||'',productionYear:r.productionYear||null,productionMonthNumber:r.productionMonthNumber||null,productionSceneTitle:r.productionSceneTitle||'',productionSourceName:r.productionSourceName||'',productionSourceUrl:r.productionSourceUrl||'',productionConfirmedAt:r.productionConfirmedAt||'',productionMatchConfidence:r.productionMatchConfidence??null,productionConfirmedByUser:Boolean(r.productionConfirmedByUser),play:r.play||'',actors:r.actors||'',medium:r.medium||'Other',role:r.role||'',production:r.production||'',venue:r.venue||'',venueLat:r.venueLat!==null&&r.venueLat!==undefined&&r.venueLat!==''&&Number.isFinite(Number(r.venueLat))?Number(r.venueLat):null,venueLng:r.venueLng!==null&&r.venueLng!==undefined&&r.venueLng!==''&&Number.isFinite(Number(r.venueLng))?Number(r.venueLng):null,visitType:r.visitType||'General visit',venueLocation:'',url:r.url||'',kabukiDbUrl:r.kabukiDbUrl==='https://kabukidb.net/play'?'':(r.kabukiDbUrl||''),tags:r.tags||'',notes:r.notes||'',rating:r.rating||'',favorite:Boolean(r.favorite),status:r.status==='planned'?'planned':'watched',attachments:Array.isArray(r.attachments)?r.attachments.map(({dataUrl,...m})=>m):[],createdAt:r.createdAt||new Date().toISOString(),updatedAt:r.updatedAt||r.createdAt||new Date().toISOString()};
+    return {...r,recordType:r.recordType==='theatreVisit'?'theatreVisit':'performance',date:r.date||'',originalPerformanceDate:r.originalPerformanceDate||'',productionMonth:r.productionMonth||'',productionYear:r.productionYear||null,productionMonthNumber:r.productionMonthNumber||null,productionSceneTitle:r.productionSceneTitle||'',productionSourceName:r.productionSourceName||'',productionSourceUrl:r.productionSourceUrl||'',productionConfirmedAt:r.productionConfirmedAt||'',productionMatchConfidence:r.productionMatchConfidence??null,productionConfirmedByUser:Boolean(r.productionConfirmedByUser),play:r.play||'',actors:r.actors||'',castAssignments:Array.isArray(r.castAssignments)?r.castAssignments.map(item=>({role:String(item.role||''),actor:String(item.actor||''),actorUrl:validHttpUrl(item.actorUrl||'')})).filter(item=>item.actor):[],medium:r.medium||'Other',role:r.role||'',production:r.production||'',venue:r.venue||'',venueLat:r.venueLat!==null&&r.venueLat!==undefined&&r.venueLat!==''&&Number.isFinite(Number(r.venueLat))?Number(r.venueLat):null,venueLng:r.venueLng!==null&&r.venueLng!==undefined&&r.venueLng!==''&&Number.isFinite(Number(r.venueLng))?Number(r.venueLng):null,visitType:r.visitType||'General visit',venueLocation:'',url:r.url||'',kabukiDbUrl:r.kabukiDbUrl==='https://kabukidb.net/play'?'':(r.kabukiDbUrl||''),tags:r.tags||'',notes:r.notes||'',rating:r.rating||'',favorite:Boolean(r.favorite),status:r.status==='planned'?'planned':'watched',attachments:Array.isArray(r.attachments)?r.attachments.map(({dataUrl,...m})=>m):[],createdAt:r.createdAt||new Date().toISOString(),updatedAt:r.updatedAt||r.createdAt||new Date().toISOString()};
   }
   function persist() {
     try { localStorage.setItem(STORAGE_KEY,JSON.stringify(records.map(stripMediaData)));window.dispatchEvent(new CustomEvent('kabuki:data-changed'));return true; }
@@ -457,6 +460,36 @@
   function theatreVisitRecords() { return activeRecords().filter(r=>r.recordType==='theatreVisit'); }
   function archiveRecords() { return activeRecords().filter(r=>r.recordType==='theatreVisit'||r.status!=='planned'); }
   function actorNames(value) { return [...new Set(String(value||'').split(/[,;、\r\n]+/).map(s=>s.trim()).filter(Boolean))]; }
+  function actorIdentity(value) { return String(value||'').normalize('NFKC').trim().toLocaleLowerCase(); }
+  function parseCastInput(value) {
+    const assignments=[], invalidLines=[];
+    String(value||'').split(/\r?\n/).forEach((raw,index)=>{
+      const line=raw.trim(); if(!line)return;
+      const clean=line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'');
+      const split=clean.search(/[=＝]/);
+      if(split===0 || (split>=0&&!clean.slice(split+1).trim())){invalidLines.push(index+1);return;}
+      const role=split>=0?clean.slice(0,split).trim():'';
+      const actorPart=(split>=0?clean.slice(split+1):clean).trim();
+      const markdown=actorPart.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+      const actor=markdown?markdown[1].trim():actorPart;
+      const actorUrl=markdown?validHttpUrl(markdown[2]):'';
+      if(!actor){invalidLines.push(index+1);return;}
+      assignments.push({role,actor,actorUrl});
+    });
+    return {assignments,invalidLines};
+  }
+  function castAssignmentsForRecord(record) {
+    if(Array.isArray(record.castAssignments)&&record.castAssignments.length){
+      return record.castAssignments.map(item=>({role:String(item.role||'').trim(),actor:String(item.actor||'').trim(),actorUrl:validHttpUrl(item.actorUrl||'')})).filter(item=>item.actor);
+    }
+    const actors=actorNames(record.actors||'');
+    const roles=String(record.role||'').split(/[;；\n]+/).map(x=>x.trim()).filter(Boolean);
+    if(!actors.length)return [];
+    return actors.map((actor,index)=>({role:roles.length===1?roles[0]:(roles[index]||''),actor,actorUrl:''}));
+  }
+  function formatCastInput(record) {
+    return castAssignmentsForRecord(record).map(item=>`${item.role?item.role+' = ':''}${item.actorUrl?`[${item.actor}](${item.actorUrl})`:item.actor}`).join('\n');
+  }
   function venueKey(value) { return String(value||'').trim().toLocaleLowerCase().replace(/\s+/g,' '); }
   function coordinatesForVenue(venue) { const key=venueKey(venue);if(!key)return null;const found=activeRecords().find(r=>venueKey(r.venue)===key&&Number.isFinite(Number(r.venueLat))&&Number.isFinite(Number(r.venueLng))&&r.venueLat!==null&&r.venueLng!==null);return found?{lat:Number(found.venueLat),lng:Number(found.venueLng)}:null; }
   function geocodeCacheRead() { try { return JSON.parse(localStorage.getItem(GEOCODE_CACHE_KEY)||'{}'); } catch { return {}; } }
@@ -521,43 +554,14 @@
       showNotice(error.message||'Could not locate this theatre automatically. Please adjust the pin on the map.',true);
     } finally { geocodeInFlight.delete(`${mode}:${key}`); }
   }
-  function researchDateForCurrentEntry() { const month=$('productionMonth')?.value||'';if(month)return month;const explicit=$('originalPerformanceDate')?.value||'';if(explicit)return explicit;return $('medium')?.value==='Live'&&$('recordStatus')?.value!=='planned'?($('watchDate')?.value||''):''; }
-  function kabukiLookupUrl(titleOverride=null,dateOverride=null) {
-    const title=(titleOverride===null?$('playName')?.value:String(titleOverride)).trim();
-    if(!title) return 'https://kabukidb.net/play';
-    const q=[`site:kabukidb.net`, `\"${title.replace(/[\"“”]/g,' ').trim()}\"`];
-    const date=dateOverride===null?researchDateForCurrentEntry():String(dateOverride||'');
-    const match=date.match(/^(\d{4})-(\d{2})/);
-    if(match){
-      const year=Number(match[1]),month=Number(match[2]);
-      const terms=[`${year}年${month}月`,`${year}年${String(month).padStart(2,'0')}月`];
-      if(year>=1945&&year<=1988) terms.push(`昭和${year-1925}年${month}月`);
-      else if(year===1989) terms.push(`昭和64年${month}月`,`平成元年${month}月`);
-      else if(year>=1990&&year<=2018) terms.push(`平成${year-1988}年${month}月`);
-      else if(year===2019) terms.push(`平成31年${month}月`,`令和元年${month}月`);
-      else if(year>=2020) terms.push(`令和${year-2018}年${month}月`);
-      q.push(`(${[...new Set(terms)].map(term=>`\"${term}\"`).join(' OR ')})`);
-      q.push(String(year),String(month));
-    }
-    q.push('歌舞伎','公演');
-    return `https://www.google.com/search?q=${encodeURIComponent(q.join(' '))}`;
-  }
-  function kabukiLink(r) {
-    const saved=validHttpUrl(r.kabukiDbUrl);
-    if(saved&&new URL(saved).hostname==='kabukidb.net'&&!saved.endsWith('/play'))return saved;
-    return kabukiLookupUrl(r.play,r.productionMonth||r.originalPerformanceDate||'');
-  }
   function getCard(r,showActions=true) {
     const isVisit=r.recordType==='theatreVisit';
-    const link=validHttpUrl(r.url),dbLink=isVisit?'':kabukiLink(r);
-    const exactDb=!isVisit&&validHttpUrl(r.kabukiDbUrl)&&new URL(r.kabukiDbUrl).hostname==='kabukidb.net'&&!r.kabukiDbUrl.endsWith('/play');
+    const link=validHttpUrl(r.url);
     const tags=String(r.tags||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,8);
-    const extras=[r.venue&&`<strong>Theatre:</strong> ${esc(r.venue)}`,!isVisit&&r.productionMonth&&`<strong>Original production month:</strong> ${esc(formatProductionMonth(r.productionMonth))}`,!isVisit&&r.originalPerformanceDate&&`<strong>Exact performance date:</strong> ${esc(formatDate(r.originalPerformanceDate))}`,!isVisit&&r.productionSceneTitle&&`<strong>Scene / alternate title:</strong> ${esc(r.productionSceneTitle)}`,!isVisit&&r.production&&`<strong>Production:</strong> ${esc(r.production)}`,!isVisit&&r.role&&`<strong>Role:</strong> ${esc(r.role)}`,isVisit&&`<strong>Visit:</strong> ${esc(r.visitType||'General visit')}`].filter(Boolean);
-    const actors=!isVisit?actorNames(r.actors):[];
-    const actorLine=actors.length?`<p class="entry-meta"><strong>Performers:</strong> ${actors.map(a=>`<button class="entry-actor" data-action="actor-open" data-actor="${esc(a)}">${esc(a)}</button>`).join(', ')}</p>`:'';
+    const assignments=!isVisit?castAssignmentsForRecord(r):[];
+    const extras=[r.venue&&`<strong>Theatre:</strong> ${esc(r.venue)}`,!isVisit&&r.productionMonth&&`<strong>Original production month:</strong> ${esc(formatProductionMonth(r.productionMonth))}`,!isVisit&&r.originalPerformanceDate&&`<strong>Exact performance date:</strong> ${esc(formatDate(r.originalPerformanceDate))}`,!isVisit&&r.productionSceneTitle&&`<strong>Scene / alternate title:</strong> ${esc(r.productionSceneTitle)}`,isVisit&&`<strong>Visit:</strong> ${esc(r.visitType||'General visit')}`].filter(Boolean);
+    const castLine=assignments.length?`<div class="entry-meta"><strong>Roles / performers:</strong><ul class="cast-list">${assignments.map(item=>`<li>${item.role?`<button class="entry-role" data-action="role-open" data-role="${esc(item.role)}"><span class="cast-role">${esc(item.role)}</span></button> = `:''}<button class="entry-actor" data-action="actor-open" data-actor="${esc(item.actor)}">${esc(item.actor)}</button>${item.actorUrl?`<a class="cast-actor-link" href="${esc(item.actorUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(item.actor)} actor reference">↗ reference</a>`:''}</li>`).join('')}</ul></div>`:'';
     const extraHTML=extras.length?`<p class="entry-meta">${extras.join(' <span aria-hidden="true">·</span> ')}</p>`:'';
-    const sourceUrl=!isVisit?validHttpUrl(r.productionSourceUrl):'';
-    const sourceLine=!isVisit&&r.productionSourceName?`<p class="entry-meta"><strong>Research source:</strong> ${sourceUrl?`<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(r.productionSourceName)}</a>`:esc(r.productionSourceName)}${r.productionConfirmedByUser?' · Confirmed by you':''}</p>`:'';
     const note=r.notes?`<details class="entry-meta"><summary style="cursor:pointer;font-weight:800;color:#8f3029">${isVisit?'Visit notes':'Personal notes'}</summary><p style="white-space:pre-wrap;margin:7px 0 0">${esc(r.notes)}</p></details>`:'';
     const tagHTML=tags.length?`<div class="entry-badges">${tags.map(t=>`<span class="subtag">${esc(t)}</span>`).join('')}</div>`:'';
     const rating=!isVisit&&r.rating?`<span style="color:#a36d24;letter-spacing:.06em;font-size:12px" aria-label="Rating ${Number(r.rating)} out of 5">${stars(r.rating)}</span>`:'';
@@ -566,8 +570,7 @@
     const attach=(r.attachments||[]).length?`<div class="entry-attachments">${r.attachments.map(a=>`<button type="button" data-action="preview-attachment" data-id="${esc(r.id)}" data-media-id="${esc(a.id)}"><img data-media-thumb="${esc(a.id)}" alt="" style="width:30px;height:30px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:5px">${esc(a.kind||'Keepsake')}</button>`).join('')}</div>`:'';
     const map=r.venue&&r.venueLat!==null&&r.venueLat!==undefined&&r.venueLng!==null&&r.venueLng!==undefined&&Number.isFinite(Number(r.venueLat))&&Number.isFinite(Number(r.venueLng))?'<span class="small-note">⌖ Pinned on theatre map</span>':'';
     const actions=showActions?`<div class="entry-actions">${!isVisit?`<button class="text-btn fav" data-action="favorite" data-id="${esc(r.id)}" aria-label="${r.favorite?'Remove from':'Add to'} favorites" title="${r.favorite?'Remove favorite':'Add favorite'}">${r.favorite?'★':'☆'}</button>`:''}${r.status==='planned'&&!isVisit?`<button class="text-btn" data-action="mark-watched" data-id="${esc(r.id)}">Mark watched</button>`:''}<button class="text-btn" data-action="edit" data-id="${esc(r.id)}">Edit</button><button class="text-btn delete" data-action="delete" data-id="${esc(r.id)}">Delete</button></div>`:'';
-    const lookup=dbLink?`<a class="link-out" href="${esc(dbLink)}" target="_blank" rel="noopener noreferrer">${exactDb?'KabukiDB record':'Find on KabukiDB'} ↗</a>`:'';
-    return `<article class="entry"><div class="entry-top"><div><h3 class="entry-title">${esc(title)}</h3><div class="entry-date">${esc(formatDate(r.date))} ${rating?`<span aria-hidden="true"> · </span>${rating}`:''} · ${status}</div></div><span class="tag">${isVisit?'Visit':esc(r.medium)}</span></div>${actorLine}${extraHTML}${sourceLine}${note}${tagHTML}${attach}<div class="entry-footer"><div class="entry-links">${link?`<a class="link-out" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${r.medium==='Online / Streaming'?'Open recording':'Open performance link'} ↗</a>`:''}${lookup}${map}</div>${actions}</div></article>`;
+    return `<article class="entry"><div class="entry-top"><div><h3 class="entry-title">${esc(title)}</h3><div class="entry-date">${esc(formatDate(r.date))} ${rating?`<span aria-hidden="true"> · </span>${rating}`:''} · ${status}</div></div><span class="tag">${isVisit?'Visit':esc(r.medium)}</span></div>${castLine}${extraHTML}${note}${tagHTML}${attach}<div class="entry-footer"><div class="entry-links">${link?`<a class="link-out" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${r.medium==='Online / Streaming'?'Open recording':'Open performance link'} ↗</a>`:''}${map}</div>${actions}</div></article>`;
   }
   function emptyBlock(title,copy,mark='歌') { return `<div class="empty"><div class="symbol">${mark}</div><strong>${title}</strong><p>${copy}</p></div>`; }
   function hydrateMedia(root=document) {
@@ -589,7 +592,7 @@
     const q=$('search').value.trim().toLocaleLowerCase(),medium=$('filterMedium').value,order=$('sortOrder').value,type=$('filterRecordType').value;
     let shown=archiveRecords().filter(r=>{
       const visit=r.recordType==='theatreVisit';
-      const hay=[r.play,r.venue,r.actors,r.medium,r.date,r.role,r.production,r.url,r.kabukiDbUrl,r.tags,r.notes,r.visitType].join(' ').toLocaleLowerCase();
+      const hay=[r.play,r.venue,r.actors,r.castAssignments?JSON.stringify(r.castAssignments):'',r.medium,r.date,r.role,r.tags,r.notes,r.visitType].join(' ').toLocaleLowerCase();
       return (type==='all'||(type==='theatreVisit'?visit:!visit))&&(visit||medium==='All'||r.medium===medium)&&(!q||hay.includes(q))&&(quickFilter!=='favorites'||(!visit&&r.favorite))&&(quickFilter!=='withlink'||(!visit&&Boolean(validHttpUrl(r.url))));
     });
     shown=sortedRecords(shown,order);
@@ -649,7 +652,6 @@
     $('notesLabel').textContent=isVisit?'Visit notes / impressions':'Personal notes / memorable moments';
     $('formTitle').textContent=editingId?(isVisit?'Edit theatre visit':'Edit performance'):isVisit?'Record a theatre visit':planned?'Add to your watchlist':'Record a viewing';
     $('saveBtn').textContent=isVisit?'Save theatre visit':editingId?'Save changes':planned?'Save to watchlist':'Save to my archive';
-    updateKabukiSearchLink();
   }
   function renderPendingAttachments() {
     const root=$('attachmentList');if(!pendingAttachments.length){root.innerHTML='<span class="small-note">No keepsakes attached yet.</span>';return;}
@@ -657,28 +659,18 @@
   }
   function cleanupNewAttachments() { const keep=new Set(records.flatMap(r=>(r.attachments||[]).map(a=>a.id)));newAttachmentIds.filter(id=>!keep.has(id)).forEach(mediaDelete);newAttachmentIds=[]; }
   function resetForm() {
-    cleanupNewAttachments();hideGeocodeChoices();form.reset();$('entryType').value='performance';$('recordStatus').value='watched';$('visitType').value='General visit';$('watchDate').value=localToday();$('originalPerformanceDate').value='';$('productionMonth').value='';$('productionSceneTitle').value='';$('productionSourceName').value='';$('productionSourceUrl').value='';$('productionConfirmedAt').value='';$('productionMatchConfidence').value='';$('productionConfirmedByUser').value='';editingId=null;pendingVenuePin=null;pendingVenueKey='';pendingAttachments=[];originalAttachmentIds=[];$('cancelBtn').hidden=true;$('attachmentList').innerHTML='';updateDateRequired();updatePinStatus();renderPendingAttachments();
+    cleanupNewAttachments();hideGeocodeChoices();form.reset();$('entryType').value='performance';$('recordStatus').value='watched';$('visitType').value='General visit';$('watchDate').value=localToday();$('originalPerformanceDate').value='';$('productionMonth').value='';editingId=null;pendingVenuePin=null;pendingVenueKey='';pendingAttachments=[];originalAttachmentIds=[];$('cancelBtn').hidden=true;$('attachmentList').innerHTML='';updateDateRequired();updatePinStatus();renderPendingAttachments();
   }
   function editRecord(record) {
     hideGeocodeChoices();editingId=record.id;pendingAttachments=(record.attachments||[]).map(a=>({...a}));originalAttachmentIds=pendingAttachments.map(a=>a.id);newAttachmentIds=[];
-    $('entryType').value=record.recordType==='theatreVisit'?'theatreVisit':'performance';$('recordStatus').value=record.status||'watched';$('visitType').value=record.visitType||'General visit';$('watchDate').value=record.date||'';$('originalPerformanceDate').value=record.originalPerformanceDate||'';$('productionMonth').value=record.productionMonth||'';$('productionSceneTitle').value=record.productionSceneTitle||'';$('productionSourceName').value=record.productionSourceName||'';$('productionSourceUrl').value=record.productionSourceUrl||'';$('productionConfirmedAt').value=record.productionConfirmedAt||'';$('productionMatchConfidence').value=record.productionMatchConfidence??'';$('productionConfirmedByUser').value=record.productionConfirmedByUser?'true':'false';pendingVenuePin=Number.isFinite(Number(record.venueLat))&&record.venueLat!==null&&Number.isFinite(Number(record.venueLng))&&record.venueLng!==null?{lat:Number(record.venueLat),lng:Number(record.venueLng)}:coordinatesForVenue(record.venue);pendingVenueKey=pendingVenuePin?venueKey(record.venue):'';$('medium').value=record.medium||'Other';$('playName').value=record.play||'';$('actors').value=record.actors||'';$('role').value=record.role||'';$('production').value=record.production||'';$('venue').value=record.venue||'';$('rating').value=record.rating||'';$('watchUrl').value=record.url||'';$('tags').value=record.tags||'';$('notes').value=record.notes||'';$('favorite').checked=Boolean(record.favorite);
+    $('entryType').value=record.recordType==='theatreVisit'?'theatreVisit':'performance';$('recordStatus').value=record.status||'watched';$('visitType').value=record.visitType||'General visit';$('watchDate').value=record.date||'';$('originalPerformanceDate').value=record.originalPerformanceDate||'';$('productionMonth').value=record.productionMonth||'';pendingVenuePin=Number.isFinite(Number(record.venueLat))&&record.venueLat!==null&&Number.isFinite(Number(record.venueLng))&&record.venueLng!==null?{lat:Number(record.venueLat),lng:Number(record.venueLng)}:coordinatesForVenue(record.venue);pendingVenueKey=pendingVenuePin?venueKey(record.venue):'';$('medium').value=record.medium||'Other';$('playName').value=record.play||'';$('castAssignments').value=formatCastInput(record);$('venue').value=record.venue||'';$('rating').value=record.rating||'';$('watchUrl').value=record.url||'';$('tags').value=record.tags||'';$('notes').value=record.notes||'';$('favorite').checked=Boolean(record.favorite);
     $('cancelBtn').hidden=false;updateDateRequired();updatePinStatus();renderPendingAttachments();setTab('form');
-  }
-  function updateKabukiSearchLink() {
-    const title=$('playName').value.trim(),link=$('kabukiDbSearchLink');link.href=kabukiLookupUrl();
-    link.textContent=title?`Find KabukiDB matches for “${title}” ↗`:'Search KabukiDB records ↗';
-    link.title=title?`Opens pre-filled search results restricted to kabukidb.net${researchDateForCurrentEntry()?` · production date clue: ${researchDateForCurrentEntry()}`:''}`:'Open the KabukiDB play-title search page.';
   }
   document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.tab)));
   document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>{resetForm();if(el.dataset.newStatus)$('recordStatus').value=el.dataset.newStatus;if(el.dataset.newType)$('entryType').value=el.dataset.newType;updateDateRequired();setTab(el.dataset.go);}));
   document.querySelectorAll('[data-quick-filter]').forEach(el=>el.addEventListener('click',()=>{quickFilter=el.dataset.quickFilter;setTab('collection');render();}));
   $('recordStatus').addEventListener('change',updateDateRequired);
   $('entryType').addEventListener('change',updateDateRequired);
-  $('playName').addEventListener('input',updateKabukiSearchLink);
-  $('watchDate').addEventListener('change',updateKabukiSearchLink);
-  $('originalPerformanceDate').addEventListener('change',updateKabukiSearchLink);
-  $('productionMonth').addEventListener('change',updateKabukiSearchLink);
-  $('medium').addEventListener('change',updateKabukiSearchLink);
   $('venue').addEventListener('input',()=>{hideGeocodeChoices();updatePinStatus();});
   $('venue').addEventListener('blur',()=>{const venue=$('venue').value.trim();if(venue&&!coordinatesForVenue(venue)&&!(pendingVenuePin&&pendingVenueKey===venueKey(venue)))autoLocateTheatre(venue,'form');});
   $('autoLocateVenueBtn').addEventListener('click',()=>autoLocateTheatre($('venue').value,'form',true));
@@ -708,6 +700,8 @@
     const recordType=$('entryType').value,isVisit=recordType==='theatreVisit';
     const status=isVisit?'watched':$('recordStatus').value,date=$('watchDate').value,play=$('playName').value.trim(),url=$('watchUrl').value.trim();
     const venue=$('venue').value.trim();
+    const castResult=isVisit?{assignments:[],invalidLines:[]}:parseCastInput($('castAssignments').value);
+    if(castResult.invalidLines.length){showNotice(`Please use “role = actor” on each non-empty line. Check line${castResult.invalidLines.length===1?'':'s'} ${castResult.invalidLines.join(', ')}.`,true);$('castAssignments').focus();return;}
     if(venue&&!coordinatesForVenue(venue)&&!(pendingVenuePin&&pendingVenueKey===venueKey(venue))) await autoLocateTheatre(venue,'form');
     if(geocodeCandidates.length&&venueKey(geocodeCandidateVenue)===venueKey(venue)){showNotice('Choose the correct theatre match before saving this entry, or use Adjust pin on map.',true);return;}
     const reusedPin=coordinatesForVenue(venue);const venuePin=(pendingVenuePin&&pendingVenueKey===venueKey(venue))?pendingVenuePin:reusedPin;
@@ -716,9 +710,11 @@
     if(!isVisit&&status==='watched'&&!date){showNotice('Please enter the date you watched this performance.',true);return;}
     if(!isVisit&&url&&!validHttpUrl(url)){showNotice('Please use a complete http:// or https:// recording link.',true);return;}
     const now=new Date().toISOString(),old=editingId?records.find(r=>r.id===editingId):null;
-    const originalPerformanceDate=!isVisit?$('originalPerformanceDate').value:'';const productionMonth=!isVisit?$('productionMonth').value:'';const [productionYearPart,productionMonthPart]=productionMonth?productionMonth.split('-'):[];const productionYear=productionYearPart?Number(productionYearPart):null;const productionMonthNumber=productionMonthPart?Number(productionMonthPart):null;const productionSceneTitle=!isVisit?$('productionSceneTitle').value:'';const productionSourceName=!isVisit?$('productionSourceName').value:'';const productionSourceUrl=!isVisit?validHttpUrl($('productionSourceUrl').value):'';const productionConfirmedAt=!isVisit?$('productionConfirmedAt').value:'';const productionMatchConfidence=!isVisit&&$('productionMatchConfidence').value!==''?Number($('productionMatchConfidence').value):null;const productionConfirmedByUser=!isVisit&&$('productionConfirmedByUser').value==='true';const lookupKey=[play,productionMonth||originalPerformanceDate||($('medium').value==='Live'?date:'')].join('|');
-    const oldDbUrl=old&&validHttpUrl(old.kabukiDbUrl)?old.kabukiDbUrl:'';const oldDbHost=oldDbUrl?new URL(oldDbUrl).hostname:'';const oldSpecificDb=oldDbHost==='kabukidb.net'&&!oldDbUrl.endsWith('/play');const sameLookup=old&&((old.kabukiLookupKey===lookupKey)||(old.play===play&&old.date===date&&oldSpecificDb));const sourceHostname=productionSourceUrl?new URL(productionSourceUrl).hostname:'';const selectedKabukiRecordUrl=sourceHostname==='kabukidb.net'&&!productionSourceUrl.endsWith('/play')?productionSourceUrl:'';const savedKabukiUrl=(!isVisit&&selectedKabukiRecordUrl)?selectedKabukiRecordUrl:(!isVisit&&sameLookup&&oldDbUrl)?oldDbUrl:(!isVisit?'https://kabukidb.net/play':'');
-    const entry={id:editingId||makeId(),recordType,status,date,originalPerformanceDate,productionMonth,productionYear,productionMonthNumber,productionSceneTitle,productionSourceName,productionSourceUrl,productionConfirmedAt,productionMatchConfidence,productionConfirmedByUser,play:isVisit?'':play,actors:isVisit?'':$('actors').value.trim(),medium:isVisit?'Theatre visit':$('medium').value,role:isVisit?'':$('role').value.trim(),production:isVisit?'':$('production').value.trim(),venue,venueLat:venuePin?venuePin.lat:null,venueLng:venuePin?venuePin.lng:null,venueLocation:'',venueLocationSource:venuePin?'OpenStreetMap Nominatim':'',venueGeocodeLabel:venuePin?(geocodeCacheRead()[venueKey(venue)]?.label||venue):'',visitType:isVisit?$('visitType').value:'',rating:isVisit?'':$('rating').value,url:isVisit?'':validHttpUrl(url),kabukiDbUrl:savedKabukiUrl,kabukiLookupKey:isVisit?'':lookupKey,tags:isVisit?'':$('tags').value.trim(),notes:$('notes').value.trim(),favorite:isVisit?false:$('favorite').checked,attachments:pendingAttachments.map(a=>({...a})),createdAt:old?.createdAt||now,updatedAt:now};
+    const originalPerformanceDate=!isVisit?$('originalPerformanceDate').value:'';const productionMonth=!isVisit?$('productionMonth').value:'';const [productionYearPart,productionMonthPart]=productionMonth?productionMonth.split('-'):[];const productionYear=productionYearPart?Number(productionYearPart):null;const productionMonthNumber=productionMonthPart?Number(productionMonthPart):null;
+    const castAssignments=isVisit?[]:castResult.assignments;
+    const actorList=[...new Map(castAssignments.map(item=>[actorIdentity(item.actor),item.actor])).values()];
+    const roleList=[...new Set(castAssignments.map(item=>item.role).filter(Boolean))];
+    const entry={...(old||{}),id:editingId||makeId(),recordType,status,date,originalPerformanceDate,productionMonth,productionYear,productionMonthNumber,play:isVisit?'':play,actors:isVisit?'':actorList.join(', '),castAssignments,medium:isVisit?'Theatre visit':$('medium').value,role:isVisit?'':roleList.join('; '),venue,venueLat:venuePin?venuePin.lat:null,venueLng:venuePin?venuePin.lng:null,venueLocation:'',venueLocationSource:venuePin?'OpenStreetMap Nominatim':'',venueGeocodeLabel:venuePin?(geocodeCacheRead()[venueKey(venue)]?.label||venue):'',visitType:isVisit?$('visitType').value:'',rating:isVisit?'':$('rating').value,url:isVisit?'':validHttpUrl(url),tags:isVisit?'':$('tags').value.trim(),notes:$('notes').value.trim(),favorite:isVisit?false:$('favorite').checked,attachments:pendingAttachments.map(a=>({...a})),createdAt:old?.createdAt||now,updatedAt:now};
     if(old)records=records.map(r=>r.id===editingId?entry:r);else records.push(entry);
     if(venuePin&&venue){const key=venueKey(venue);records=records.map(r=>venueKey(r.venue)===key?{...r,venueLat:venuePin.lat,venueLng:venuePin.lng,updatedAt:now}:r);}
     if(persist()){
@@ -731,7 +727,7 @@
   function showMedia(id){mediaGet(id).then(item=>{if(!item?.dataUrl){showNotice('This keepsake photo is not available on this device. Sign in to sync it or restore a full JSON backup.',true);return;}$('mediaModalTitle').textContent=item.kind||item.name||'Kabuki keepsake';$('mediaModalImage').src=item.dataUrl;$('mediaModal').hidden=false;}).catch(()=>showNotice('Could not open this keepsake photo.',true));}
   $('closeMediaModal').addEventListener('click',()=>{$('mediaModal').hidden=true;$('mediaModalImage').src='';});$('mediaModal').addEventListener('click',e=>{if(e.target===$('mediaModal')){$('mediaModal').hidden=true;$('mediaModalImage').src='';}});
   function handleEntryClick(event){
-    const button=event.target.closest('button[data-action]');if(!button)return;if(button.dataset.action==='actor-open'){selectedActor=button.dataset.actor;exploreView='actors';setTab('explore');return;}const record=records.find(r=>r.id===button.dataset.id);if(!record)return;
+    const button=event.target.closest('button[data-action]');if(!button)return;if(button.dataset.action==='actor-open'){selectedActor=button.dataset.actor;selectedRole='';exploreView='actors';setTab('explore');return;}if(button.dataset.action==='role-open'){selectedRole=button.dataset.role;selectedActor='';exploreView='roles';setTab('explore');return;}const record=records.find(r=>r.id===button.dataset.id);if(!record)return;
     if(button.dataset.action==='edit'){editRecord(record);return;}
     if(button.dataset.action==='preview-attachment'){showMedia(button.dataset.mediaId);return;}
     const now=new Date().toISOString();
@@ -741,21 +737,68 @@
   }
   $('entryList').addEventListener('click',handleEntryClick);$('watchlistList').addEventListener('click',handleEntryClick);$('homeWatchlist').addEventListener('click',handleEntryClick);$('recentList').addEventListener('click',handleEntryClick);
   ['search','filterMedium','filterRecordType','sortOrder'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
-  document.querySelectorAll('[data-explore-view]').forEach(btn=>btn.addEventListener('click',()=>{exploreView=btn.dataset.exploreView;selectedActor='';renderExplore();}));
+  document.querySelectorAll('[data-explore-view]').forEach(btn=>btn.addEventListener('click',()=>{exploreView=btn.dataset.exploreView;selectedActor='';selectedRole='';renderExplore();}));
   function renderExplore(){
     document.querySelectorAll('[data-explore-view]').forEach(b=>b.classList.toggle('active',b.dataset.exploreView===exploreView));const root=$('exploreContent');
-    if(exploreView==='actors')renderActors(root);else if(exploreView==='productions')renderProductions(root);else if(exploreView==='theatres')renderTheatres(root);else if(exploreView==='timeline')renderTimeline(root);else renderFavorites(root);
+    if(exploreView==='actors')renderActors(root);else if(exploreView==='roles')renderRoles(root);else if(exploreView==='productions')renderProductions(root);else if(exploreView==='theatres')renderTheatres(root);else if(exploreView==='timeline')renderTimeline(root);else renderFavorites(root);
     hydrateMedia(root);
   }
+  function buildCastDirectories() {
+    const actors=new Map(),roles=new Map();
+    const sourceRecords=activeRecords().filter(r=>r.recordType!=='theatreVisit');
+    for(const record of sourceRecords){
+      for(const item of castAssignmentsForRecord(record)){
+        const actorKey=actorIdentity(item.actor),roleKey=item.role.normalize('NFKC').toLocaleLowerCase();
+        if(actorKey){
+          if(!actors.has(actorKey))actors.set(actorKey,{name:item.actor,url:item.actorUrl||'',records:new Map(),roles:new Map()});
+          const actor=actors.get(actorKey);if(!actor.url&&item.actorUrl)actor.url=item.actorUrl;actor.records.set(record.id,record);
+          if(item.role){if(!actor.roles.has(roleKey))actor.roles.set(roleKey,{name:item.role,records:new Map()});actor.roles.get(roleKey).records.set(record.id,record);}
+        }
+        if(roleKey){
+          if(!roles.has(roleKey))roles.set(roleKey,{name:item.role,records:new Map(),actors:new Map()});
+          const role=roles.get(roleKey);role.records.set(record.id,record);
+          if(actorKey){if(!role.actors.has(actorKey))role.actors.set(actorKey,{name:item.actor,url:item.actorUrl||'',records:new Map()});const actor=role.actors.get(actorKey);if(!actor.url&&item.actorUrl)actor.url=item.actorUrl;actor.records.set(record.id,record);}
+        }
+      }
+    }
+    return {actors,roles};
+  }
   function renderActors(root){
-    const map=new Map();for(const r of watchedRecords()){for(const name of actorNames(r.actors)){const key=name.toLocaleLowerCase();if(!map.has(key))map.set(key,{name,records:[]});map.get(key).records.push(r);}}
-    if(selectedActor){const actor=map.get(selectedActor.toLocaleLowerCase());if(!actor){selectedActor='';renderActors(root);return;}root.innerHTML=`<div class="profile-detail"><button class="btn btn-soft btn-mini" id="actorBack" type="button">← All actors</button><div class="section-kicker" style="margin-top:12px">Actor profile</div><h3>${esc(actor.name)}</h3><p>Appears in ${actor.records.length} watched ${actor.records.length===1?'entry':'entries'} in your archive.</p><a class="db-link" href="https://kabukidb.net/actor" target="_blank" rel="noopener noreferrer">Search this actor in KabukiDB ↗</a></div><div class="entry-list">${sortedRecords(actor.records,'newest').map(r=>getCard(r,true)).join('')}</div>`;root.querySelector('#actorBack').addEventListener('click',()=>{selectedActor='';renderActors(root);hydrateMedia(root);});hydrateMedia(root);return;}
-    const actors=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));root.innerHTML=actors.length?`<p class="small-note">Actor profiles are generated from the performer names in your watched entries. Select a name to see their performances.</p><div class="explore-grid">${actors.map(a=>`<article class="profile-card"><div class="feature-mark">俳</div><h3>${esc(a.name)}</h3><p>${a.records.length} ${a.records.length===1?'appearance':'appearances'} · ${new Set(a.records.map(r=>r.play)).size} ${new Set(a.records.map(r=>r.play)).size===1?'play':'plays'}</p><button class="btn btn-soft btn-mini" data-profile-actor="${esc(a.name)}">View profile ↗</button></article>`).join('')}</div>`:emptyBlock('No actor profiles yet','Add performer names to your viewing entries to build the directory.','俳');
+    const map=buildCastDirectories().actors;
+    if(selectedActor){
+      const actor=map.get(actorIdentity(selectedActor));
+      if(!actor){selectedActor='';renderActors(root);return;}
+      const roleRows=[...actor.roles.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(item=>`<li><button class="entry-role" data-action="role-open" data-role="${esc(item.name)}">${esc(item.name)}</button> · ${item.records.size} ${item.records.size===1?'entry':'entries'}</li>`).join('');
+      const external=actor.url?`<p><a class="db-link" href="${esc(actor.url)}" target="_blank" rel="noopener noreferrer">Open actor reference ↗</a></p>`:'';
+      root.innerHTML=`<div class="profile-detail"><button class="btn btn-soft btn-mini" id="actorBack" type="button">← All actors</button><div class="section-kicker" style="margin-top:12px">Actor profile</div><h3>${esc(actor.name)}</h3><p>Appears in ${actor.records.size} archive ${actor.records.size===1?'entry':'entries'}.</p>${external}${roleRows?`<strong>Roles portrayed</strong><ul class="cast-list">${roleRows}</ul>`:'<p class="small-note">No role information has been entered for this actor yet.</p>'}</div><div class="entry-list">${sortedRecords([...actor.records.values()],'newest').map(r=>getCard(r,true)).join('')}</div>`;
+      root.querySelector('#actorBack').addEventListener('click',()=>{selectedActor='';renderActors(root);hydrateMedia(root);});hydrateMedia(root);return;
+    }
+    const actors=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
+    root.innerHTML=actors.length?`<p class="small-note">Actor profiles are built from the role = actor lines saved in your performance entries. Actor reference links are kept with the profile.</p><div class="explore-grid">${actors.map(a=>`<article class="profile-card"><div class="feature-mark">俳</div><h3>${esc(a.name)}</h3><p>${a.records.size} ${a.records.size===1?'entry':'entries'} · ${a.roles.size} ${a.roles.size===1?'role':'roles'}</p>${a.url?`<p><a class="db-link" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Actor reference ↗</a></p>`:''}<button class="btn btn-soft btn-mini" data-profile-actor="${esc(a.name)}">View profile ↗</button></article>`).join('')}</div>`:emptyBlock('No actor profiles yet','Add lines in the form as role = actor, then save the performance.','俳');
     root.querySelectorAll('[data-profile-actor]').forEach(b=>b.addEventListener('click',()=>{selectedActor=b.dataset.profileActor;renderActors(root);hydrateMedia(root);}));
   }
+  function renderRoles(root){
+    const map=buildCastDirectories().roles;
+    if(selectedRole){
+      const role=map.get(selectedRole.normalize('NFKC').toLocaleLowerCase());
+      if(!role){selectedRole='';renderRoles(root);return;}
+      const performers=[...role.actors.values()].sort((a,b)=>a.name.localeCompare(b.name));
+      root.innerHTML=`<div class="profile-detail"><button class="btn btn-soft btn-mini" id="roleBack" type="button">← All roles</button><div class="section-kicker" style="margin-top:12px">Role profile</div><h3>${esc(role.name)}</h3><p>This role appears in ${role.records.size} archive ${role.records.size===1?'entry':'entries'}.</p><strong>Actors who portrayed this role</strong>${performers.length?`<ul class="cast-list">${performers.map(a=>`<li><button class="entry-actor" data-action="actor-open" data-actor="${esc(a.name)}">${esc(a.name)}</button>${a.url?` <a class="cast-actor-link" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">↗ reference</a>`:''} · ${a.records.size} ${a.records.size===1?'entry':'entries'}</li>`).join('')}</ul>`:'<p class="small-note">No performer details saved yet.</p>'}</div><div class="entry-list">${sortedRecords([...role.records.values()],'newest').map(r=>getCard(r,true)).join('')}</div>`;
+      root.querySelector('#roleBack').addEventListener('click',()=>{selectedRole='';renderRoles(root);hydrateMedia(root);});hydrateMedia(root);return;
+    }
+    const roles=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
+    root.innerHTML=roles.length?`<p class="small-note">Role profiles are generated automatically from the character names on the left side of each role = actor line. A role can be associated with several actors, including different performers in separate productions.</p><div class="explore-grid">${roles.map(r=>`<article class="profile-card"><div class="feature-mark">役</div><h3>${esc(r.name)}</h3><p>${r.actors.size} ${r.actors.size===1?'performer':'performers'} · ${r.records.size} ${r.records.size===1?'entry':'entries'}</p><button class="btn btn-soft btn-mini" data-profile-role="${esc(r.name)}">View role profile ↗</button></article>`).join('')}</div>`:emptyBlock('No role profiles yet','Enter role = actor assignments when recording a performance.','役');
+    root.querySelectorAll('[data-profile-role]').forEach(b=>b.addEventListener('click',()=>{selectedRole=b.dataset.profileRole;renderRoles(root);hydrateMedia(root);}));
+  }
   function renderProductions(root){
-    const groups=new Map();for(const r of watchedRecords()){const key=[r.play.toLocaleLowerCase(),(r.production||'').toLocaleLowerCase()].join('::');if(!groups.has(key))groups.set(key,{play:r.play,production:r.production,records:[]});groups.get(key).records.push(r);}
-    const items=[...groups.values()].sort((a,b)=>a.play.localeCompare(b.play));root.innerHTML=items.length?`<p class="small-note">Repeated viewings are grouped by play title and production company. Add the same title and company to each viewing to build a production history.</p><div class="explore-grid">${items.map(g=>`<article class="production-card"><div class="feature-mark">幕</div><h3>${esc(g.play)}</h3><p>${esc(g.production||'Production not specified')}</p><p><strong>${g.records.length}</strong> viewing${g.records.length===1?'':'s'} · ${[...new Set(g.records.map(r=>r.medium))].map(esc).join(', ')}</p><details><summary class="db-link">View production history</summary><div class="entry-list" style="margin-top:9px">${sortedRecords(g.records,'oldest').map(r=>getCard(r,true)).join('')}</div></details><a class="db-link" href="https://kabukidb.net/play" target="_blank" rel="noopener noreferrer">Research this play in KabukiDB ↗</a></article>`).join('')}</div>`:emptyBlock('No production history yet','Your watched entries will be grouped here by title and production.','幕');
+    const groups=new Map();
+    for(const r of watchedRecords()){
+      const period=r.productionMonth||r.originalPerformanceDate||'unspecified';
+      const key=[r.play.toLocaleLowerCase(),period].join('::');
+      if(!groups.has(key))groups.set(key,{play:r.play,period,records:[]});groups.get(key).records.push(r);
+    }
+    const items=[...groups.values()].sort((a,b)=>a.play.localeCompare(b.play)||a.period.localeCompare(b.period));
+    root.innerHTML=items.length?`<p class="small-note">Viewings are grouped by play title and original production month when supplied.</p><div class="explore-grid">${items.map(g=>`<article class="production-card"><div class="feature-mark">幕</div><h3>${esc(g.play)}</h3><p>${g.period==='unspecified'?'Production month not specified':esc(g.period.length===7?formatProductionMonth(g.period):formatDate(g.period))}</p><p><strong>${g.records.length}</strong> viewing${g.records.length===1?'':'s'} · ${[...new Set(g.records.map(r=>r.medium))].map(esc).join(', ')}</p><details><summary class="entry-role">View production history</summary><div class="entry-list" style="margin-top:9px">${sortedRecords(g.records,'oldest').map(r=>getCard(r,true)).join('')}</div></details></article>`).join('')}</div>`:emptyBlock('No production history yet','Your watched entries will be grouped here by title and original production month.','幕');
   }
   function renderTheatres(root){
     const grouped=new Map();
@@ -784,54 +827,14 @@
   window.addEventListener('kabuki:cloud-update',()=>{records=loadRecords();render();if(activeTab==='explore')renderExplore();});
 
   function download(filename,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
-  $('csvBtn').addEventListener('click',()=>{const a=activeRecords();if(!a.length){showNotice('There are no entries to export yet.');return;}const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const columns=['Entry type','Status','Date watched / visited','Original performance date','Original production month','Production year','Production month number','Play / production','Production scene / alternate title','Production research source','Production source record URL','Match confidence','Confirmed by user','Actors','Medium','Role / character','Production company','Theatre / venue','Theatre latitude','Theatre longitude','Visit type','Rating','Recording link','KabukiDB link','Tags','Personal notes','Favorite','Keepsake count'];const rows=a.map(r=>[r.recordType==='theatreVisit'?'Theatre visit':'Performance',r.status,r.date,r.originalPerformanceDate,r.productionMonth,r.productionYear,r.productionMonthNumber,r.play,r.productionSceneTitle,r.productionSourceName,r.productionSourceUrl,r.productionMatchConfidence,r.productionConfirmedByUser?'Yes':'No',r.actors,r.medium,r.role,r.production,r.venue,r.venueLat,r.venueLng,r.visitType,r.rating,r.url,r.kabukiDbUrl,r.tags,r.notes,r.favorite?'Yes':'No',(r.attachments||[]).length]);download('kabuki-watch-log.csv','\ufeff'+[columns,...rows].map(row=>row.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');});
+  $('csvBtn').addEventListener('click',()=>{const a=activeRecords();if(!a.length){showNotice('There are no entries to export yet.');return;}const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const columns=['Entry type','Status','Date watched / visited','Original performance date','Original production month','Play / production','Role = actor assignments','Medium','Theatre / venue','Theatre latitude','Theatre longitude','Visit type','Rating','Recording link','Tags','Personal notes','Favorite','Keepsake count'];const rows=a.map(r=>[r.recordType==='theatreVisit'?'Theatre visit':'Performance',r.status,r.date,r.originalPerformanceDate,r.productionMonth,r.play,castAssignmentsForRecord(r).map(item=>`${item.role} = ${item.actor}${item.actorUrl?` (${item.actorUrl})`:''}`).join('\n'),r.medium,r.venue,r.venueLat,r.venueLng,r.visitType,r.rating,r.url,r.tags,r.notes,r.favorite?'Yes':'No',(r.attachments||[]).length]);download('kabuki-watch-log.csv','\ufeff'+[columns,...rows].map(row=>row.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');});
   $('jsonBtn').addEventListener('click',async()=>{try{showNotice('Preparing your full archive backup…');const exportRecords=[];for(const r of activeRecords()){const attachments=[];for(const meta of r.attachments||[]){const media=await mediaGet(meta.id);if(!media?.dataUrl)throw new Error(`Missing photo data for ${meta.name||meta.kind||'keepsake'}. Sign in to sync it or restore a complete JSON backup.`);attachments.push({...meta,dataUrl:media.dataUrl});}exportRecords.push({...r,attachments});}download('kabuki-watch-log-full-backup.json',JSON.stringify({app:'Kabuki Watch Log',version:3,exportedAt:new Date().toISOString(),records:exportRecords},null,2),'application/json');showNotice('Full backup downloaded, including any keepsake photos.');}catch(e){showNotice(e.message||'Could not create the backup.',true);}});
   $('importBtn').addEventListener('click',()=>$('importFile').click());
   $('importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),incoming=Array.isArray(parsed)?parsed:parsed.records;if(!Array.isArray(incoming)||!incoming.every(r=>r&&typeof r==='object'&&typeof(r.id||'')==='string'&&typeof(r.play||'')==='string'))throw new Error('Invalid backup');if(!window.confirm(`Import ${incoming.length} entries? Matching IDs will be updated; other records will be added.`))return;const now=new Date().toISOString(),map=new Map(records.map(r=>[r.id,r]));for(const raw of incoming){const rawAttachments=[];for(const a of raw.attachments||[]){if(a.dataUrl){await mediaPut({id:a.id,kind:a.kind,name:a.name,dataUrl:a.dataUrl,createdAt:a.createdAt||now});rawAttachments.push({id:a.id,kind:a.kind,name:a.name,createdAt:a.createdAt||now});}else { const {dataUrl,...meta}=a; rawAttachments.push(meta); }}const r=migrateRecord({...raw,attachments:rawAttachments}),previous=map.get(r.id);map.set(r.id,{...previous,...r,createdAt:previous?.createdAt||r.createdAt||now,updatedAt:now,deletedAt:undefined});}records=[...map.values()];if(persist()){render();showNotice('Backup imported successfully.');}}catch(e){showNotice(e.message||'Could not read that backup. Please choose a Kabuki Watch Log JSON file.',true);}finally{event.target.value='';}});
   const cloudBadgeEl=$('cloudBadge');if(cloudBadgeEl&&'MutationObserver'in window){const syncObserver=new MutationObserver(()=>{const connected=cloudBadgeEl.textContent.trim().toLowerCase()==='connected';$('cloudDot').classList.toggle('connected',connected);$('cloudMiniStatus').textContent=connected?'Cloud synced':'Local archive';cloudBadgeEl.classList.toggle('connected',connected);});syncObserver.observe(cloudBadgeEl,{childList:true,characterData:true,subtree:true});}
-  $('watchDate').value=localToday();updateDateRequired();updateKabukiSearchLink();render();renderExplore();
+  $('watchDate').value=localToday();updateDateRequired();render();renderExplore();
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
-</script>
-<script type="module">
-  import { mountKabukiPostwarLookup } from './kabuki-postwar-lookup/kabuki-postwar-lookup.js';
-  const field = (id) => document.getElementById(id);
-  const lookupRoot = document.getElementById('kabuki-postwar-lookup');
-  if (lookupRoot) {
-    mountKabukiPostwarLookup(lookupRoot, {
-      onConfirm(record) {
-        const entryType = field('entryType');
-        if (entryType && entryType.value !== 'performance') {
-          entryType.value = 'performance';
-          entryType.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        const selectedTitle = record.productionTitle || record.sceneTitle || record.searchTitle || '';
-        if (selectedTitle) field('playName').value = selectedTitle;
-        if (record.productionYear && record.productionMonth) {
-          field('productionMonth').value = `${record.productionYear}-${String(record.productionMonth).padStart(2, '0')}`;
-          field('productionMonth').dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        if (record.sceneTitle) field('productionSceneTitle').value = record.sceneTitle;
-        if (record.theatre) {
-          field('venue').value = record.theatre;
-          field('venue').dispatchEvent(new Event('input', { bubbles: true }));
-          field('venue').dispatchEvent(new Event('blur'));
-        }
-        const cast = Array.isArray(record.cast) ? record.cast : [];
-        const actors = [...new Set(cast.map(person => String(person.actor || '').trim()).filter(Boolean))];
-        const roles = cast.filter(person => person.actor && person.role).map(person => `${person.actor}: ${person.role}`);
-        if (actors.length) field('actors').value = actors.join(', ');
-        if (roles.length) field('role').value = roles.join('; ');
-        if (record.productionCompany) field('production').value = record.productionCompany;
-        field('productionSourceName').value = record.sourceName || '';
-        field('productionSourceUrl').value = record.sourceUrl || '';
-        field('productionConfirmedAt').value = record.confirmedAt || '';
-        field('productionMatchConfidence').value = Number.isFinite(Number(record.confidence)) ? String(record.confidence) : '';
-        field('productionConfirmedByUser').value = record.confirmedByUser ? 'true' : 'false';
-        field('playName').dispatchEvent(new Event('input', { bubbles: true }));
-      }
-    });
-  }
 </script>
 <script type="module" src="./firebase-sync.js"></script>
 </body>
