@@ -12,4 +12,4 @@ INSTALLATION:
 Read README-POSTWAR-LOOKUP-INTEGRATION.md for the full feature and installation notes.
 
 IMPORTANT DATA ACCESS NOTE:
-The archive panel opens official archive search pages and lets you capture and confirm candidate details. It does not scrape external archive pages or claim automatic imports. A true automatic data feed requires an API, licensed dataset, or backend endpoint that the source owner permits.
+The archive panel opens pre-filled web results restricted to the archive websites, using the play title and original production year/month so you do not have to retype search terms. These are search-engine index results, not native archive results or automatic imports. A separate link still opens each archive website. You can manually capture and confirm candidate details. A true automatic data feed requires an API, licensed dataset, or backend endpoint that the source owner permits.

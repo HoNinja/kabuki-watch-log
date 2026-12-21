@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kabuki-watch-log-v11-postwar-lookup-form-fix';
+const CACHE_NAME = 'kabuki-watch-log-v12-prefilled-archive-search';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './kumadori-emblem.png', './firebase-config.js', './firebase-sync.js', './firestore.rules', './kabuki-postwar-lookup/kabuki-postwar-lookup.js', './kabuki-postwar-lookup/kabuki-postwar-lookup.css'];
 const NETWORK_FIRST = new Set(['/', '/index.html', '/firebase-config.js', '/firebase-sync.js', '/kabuki-postwar-lookup/kabuki-postwar-lookup.js']);
 self.addEventListener('install', event => {

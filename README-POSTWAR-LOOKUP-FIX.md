@@ -18,9 +18,13 @@ The archive lookup generated `<form>` elements inside the website's main `watchF
 - Bumped the service-worker cache version so the updated module is picked up after deployment.
 - Updated the explanatory text so it does not imply the external archives automatically send data into the website.
 
+## Pre-filled archive results
+
+The primary button on each source card now opens a pre-filled web search restricted to that archive website, including the entered title and production year/month. It may also include the Japanese era-year form (Showa, Heisei or Reiwa). This avoids retyping search terms. A separate “Open archive website” link remains available. These are search-engine index results, not native live results returned by the archive, and they may omit records that are not indexed.
+
 ## Important source limitation
 
-The public source buttons open official archive websites. This build does not automatically scrape those sites or import their records. No authorised public API/data feed has been connected. The workflow is: search the official source, manually capture the verified record details, select “Use these details”, review the main entry form, then click “Save to my archive”.
+This build does not scrape archive pages or import their records. No authorised public API/data feed has been connected. The workflow is: open the pre-filled archive-site results, verify the record, manually capture its details, select “Use these details”, review the main entry form, then click “Save to my archive”.
 
 ## Install
 

@@ -338,7 +338,7 @@
           <div class="field performance-only"><label for="medium">Viewing medium</label><select id="medium"><option>Live</option><option>DVD / Blu-ray</option><option>Online / Streaming</option><option>TV / Broadcast</option><option>Cinema</option><option>Other</option></select></div>
           <div class="field performance-only"><label for="rating">Your rating</label><select id="rating"><option value="">Not rated</option><option value="5">★★★★★ — Outstanding</option><option value="4">★★★★☆ — Excellent</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Not for me</option></select></div>
           <div class="field full performance-only"><label for="playName">Play / production title *</label><input id="playName" type="text" placeholder="e.g. Kanadehon Chūshingura" maxlength="180" required></div>
-          <div class="field full performance-only"><div class="db-panel"><div><strong>Post-war production research</strong><p>Prepare searches of official Kabuki archives using the play title and original production year/month. Verified details can then be copied into this entry for you to review and save.</p></div><a id="kabukiDbSearchLink" class="db-link" href="https://kabukidb.net/play" target="_blank" rel="noopener noreferrer">Open KabukiDB ↗</a></div><div id="kabuki-postwar-lookup"></div><p class="lookup-note">Important: the archive websites open separately and do not automatically send their records back to this app. After checking a source, enter the details in the candidate form, choose “Use these details”, review the entry, and click “Save to my archive”. Your watch date remains separate from the original production month.</p><input type="hidden" id="productionSceneTitle"><input type="hidden" id="productionSourceName"><input type="hidden" id="productionSourceUrl"><input type="hidden" id="productionConfirmedAt"><input type="hidden" id="productionMatchConfidence"><input type="hidden" id="productionConfirmedByUser"></div>
+          <div class="field full performance-only"><div class="db-panel"><div><strong>Post-war production research</strong><p>Prepare searches of official Kabuki archives using the play title and original production year/month. Verified details can then be copied into this entry for you to review and save.</p></div><a id="kabukiDbSearchLink" class="db-link" href="https://kabukidb.net/play" target="_blank" rel="noopener noreferrer">Search KabukiDB records ↗</a></div><div id="kabuki-postwar-lookup"></div><p class="lookup-note">Important: the archive websites open separately and do not automatically send their records back to this app. After checking a source, enter the details in the candidate form, choose “Use these details”, review the entry, and click “Save to my archive”. Your watch date remains separate from the original production month.</p><input type="hidden" id="productionSceneTitle"><input type="hidden" id="productionSourceName"><input type="hidden" id="productionSourceUrl"><input type="hidden" id="productionConfirmedAt"><input type="hidden" id="productionMatchConfidence"><input type="hidden" id="productionConfirmedByUser"></div>
           <div class="field full performance-only"><label for="actors">Actors / performers</label><textarea id="actors" placeholder="Actor names, separated by commas" maxlength="1800"></textarea><p class="field-help">Separate performers with commas, semicolons or new lines. Each name becomes a profile in your Actor Directory.</p></div>
           <div class="field"><label for="venue">Theatre / venue</label><input id="venue" type="text" placeholder="e.g. Kabukiza Theatre" autocomplete="off"><p class="field-help" id="venueHelp">Enter the theatre name. When you leave this field, the app will try to locate the venue automatically.</p><div class="inline-actions"><button class="btn btn-soft btn-mini" id="autoLocateVenueBtn" type="button">⌖ Find theatre automatically</button><button class="btn btn-soft btn-mini" id="pinVenueBtn" type="button">Adjust pin on map</button></div><div class="pin-status" id="venuePinStatus" aria-live="polite">Location not pinned yet</div><div class="geocode-choice-panel" id="venueGeocodeChoices" hidden><label for="venueGeocodeSelect">Several possible matches were found. Choose the correct theatre:</label><select id="venueGeocodeSelect"></select><button class="btn btn-primary btn-mini" id="useGeocodeChoice" type="button">Use selected theatre</button></div></div>
           <div class="field visit-only"><label for="visitType">Type of visit</label><select id="visitType"><option value="General visit">General visit</option><option value="Guided tour">Guided tour</option><option value="Theatre tour">Theatre tour</option><option value="Exhibition / museum">Exhibition / museum</option><option value="Backstage visit">Backstage visit</option><option value="Other">Other</option></select></div>
@@ -521,12 +521,31 @@
       showNotice(error.message||'Could not locate this theatre automatically. Please adjust the pin on the map.',true);
     } finally { geocodeInFlight.delete(`${mode}:${key}`); }
   }
-  function kabukiLookupUrl() { return 'https://kabukidb.net/play'; }
   function researchDateForCurrentEntry() { const month=$('productionMonth')?.value||'';if(month)return month;const explicit=$('originalPerformanceDate')?.value||'';if(explicit)return explicit;return $('medium')?.value==='Live'&&$('recordStatus')?.value!=='planned'?($('watchDate')?.value||''):''; }
+  function kabukiLookupUrl(titleOverride=null,dateOverride=null) {
+    const title=(titleOverride===null?$('playName')?.value:String(titleOverride)).trim();
+    if(!title) return 'https://kabukidb.net/play';
+    const q=[`site:kabukidb.net`, `\"${title.replace(/[\"“”]/g,' ').trim()}\"`];
+    const date=dateOverride===null?researchDateForCurrentEntry():String(dateOverride||'');
+    const match=date.match(/^(\d{4})-(\d{2})/);
+    if(match){
+      const year=Number(match[1]),month=Number(match[2]);
+      const terms=[`${year}年${month}月`,`${year}年${String(month).padStart(2,'0')}月`];
+      if(year>=1945&&year<=1988) terms.push(`昭和${year-1925}年${month}月`);
+      else if(year===1989) terms.push(`昭和64年${month}月`,`平成元年${month}月`);
+      else if(year>=1990&&year<=2018) terms.push(`平成${year-1988}年${month}月`);
+      else if(year===2019) terms.push(`平成31年${month}月`,`令和元年${month}月`);
+      else if(year>=2020) terms.push(`令和${year-2018}年${month}月`);
+      q.push(`(${[...new Set(terms)].map(term=>`\"${term}\"`).join(' OR ')})`);
+      q.push(String(year),String(month));
+    }
+    q.push('歌舞伎','公演');
+    return `https://www.google.com/search?q=${encodeURIComponent(q.join(' '))}`;
+  }
   function kabukiLink(r) {
     const saved=validHttpUrl(r.kabukiDbUrl);
     if(saved&&new URL(saved).hostname==='kabukidb.net'&&!saved.endsWith('/play'))return saved;
-    return kabukiLookupUrl(r.play,r.date);
+    return kabukiLookupUrl(r.play,r.productionMonth||r.originalPerformanceDate||'');
   }
   function getCard(r,showActions=true) {
     const isVisit=r.recordType==='theatreVisit';
@@ -647,8 +666,8 @@
   }
   function updateKabukiSearchLink() {
     const title=$('playName').value.trim(),link=$('kabukiDbSearchLink');link.href=kabukiLookupUrl();
-    link.textContent=title?`Open KabukiDB for “${title}” ↗`:'Open KabukiDB play search ↗';
-    link.title=researchDateForCurrentEntry()?`Original-performance date clue: ${researchDateForCurrentEntry()}`:'The date you watched an online/DVD recording is not used as the production date.';
+    link.textContent=title?`Find KabukiDB matches for “${title}” ↗`:'Search KabukiDB records ↗';
+    link.title=title?`Opens pre-filled search results restricted to kabukidb.net${researchDateForCurrentEntry()?` · production date clue: ${researchDateForCurrentEntry()}`:''}`:'Open the KabukiDB play-title search page.';
   }
   document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.tab)));
   document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>{resetForm();if(el.dataset.newStatus)$('recordStatus').value=el.dataset.newStatus;if(el.dataset.newType)$('entryType').value=el.dataset.newType;updateDateRequired();setTab(el.dataset.go);}));
@@ -657,7 +676,6 @@
   $('entryType').addEventListener('change',updateDateRequired);
   $('playName').addEventListener('input',updateKabukiSearchLink);
   $('watchDate').addEventListener('change',updateKabukiSearchLink);
-  $('kabukiDbSearchLink').addEventListener('click',()=>{const title=$('playName').value.trim();if(title&&navigator.clipboard?.writeText){navigator.clipboard.writeText(title).then(()=>showNotice('Play title copied. Paste it into KabukiDB’s play search.')).catch(()=>{});}});
   $('originalPerformanceDate').addEventListener('change',updateKabukiSearchLink);
   $('productionMonth').addEventListener('change',updateKabukiSearchLink);
   $('medium').addEventListener('change',updateKabukiSearchLink);

@@ -6,7 +6,7 @@ This ZIP is a combined update based on the existing `Kabuki-Watch-Log-Auto-Theat
 
 - Added a post-war lookup panel (1945 onward) directly in the Add Entry form.
 - Search inputs are the play / production title, original production year, and original production month.
-- Added direct research links for the Kabuki Performance Database, Japan Arts Council Cultural Digital Library, Waseda JDTA, Ritsumeikan ARC audio catalogues, the National Diet Library Rekion collection, and Japan Actors’ Association resources.
+- Added pre-filled site-restricted web-result links for the Kabuki Performance Database, Japan Arts Council Cultural Digital Library, Waseda JDTA, Ritsumeikan ARC audio catalogues, the National Diet Library Rekion collection, and Japan Actors’ Association resources. Each query uses the entered title and production year/month (including Japanese era notation where applicable), plus a separate link to the archive website.
 - Added manual source-record capture and a confirmation step. Confirmed fields populate the existing entry form: title, original production month, theatre, cast, roles, production company, and source provenance.
 - Kept the exact original performance date (day-level, when known) separate from the original production month (`YYYY-MM`). No day is fabricated when only a month is known.
 - Added source name, source URL, confirmation time and confidence to saved entries and CSV export. Existing Firebase sync preserves these extra record fields.
@@ -14,7 +14,7 @@ This ZIP is a combined update based on the existing `Kabuki-Watch-Log-Auto-Theat
 
 ## Important: source access
 
-This module does **not** scrape third-party archive pages. The archives are opened as official search pages, and the user can capture a candidate record manually before confirming it. The adapter slot supports an official API, licensed dataset, or backend endpoint that you are authorised to use. No automatic import from those public archive pages is claimed by this package.
+This module does **not** scrape third-party archive pages. The primary source buttons open pre-filled web search results restricted to the archive’s own website. These are search-engine index results, not native archive results or a direct API query, and may not include unindexed records. A secondary link opens the archive website itself. Users can capture a candidate record manually before confirming it. The adapter slot supports an official API, licensed dataset, or backend endpoint that you are authorised to use. No automatic import from those public archive pages is claimed by this package.
 
 ## Install on GitHub Pages
 

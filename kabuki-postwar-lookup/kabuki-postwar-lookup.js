@@ -17,6 +17,7 @@ const SOURCES = [
     category: 'Primary post-war production record',
     scope: 'Japan Actors’ Association · Japan-wide records from 1945 onward',
     url: 'https://kabukidb.net/play',
+    searchScope: 'kabukidb.net',
     instructions: 'Search the play or scene title. Try the full title first, then a common title or scene name if necessary.',
     mode: 'title'
   },
@@ -26,6 +27,7 @@ const SOURCES = [
     category: 'Primary post-war production record',
     scope: 'Venue + production year/month; useful for checking the exact engagement',
     url: 'https://kabukidb.net/theater',
+    searchScope: 'kabukidb.net',
     instructions: 'Choose the theatre and the production year/month on the archive page, then check whether the entered title appears in that month’s programme.',
     mode: 'date'
   },
@@ -35,6 +37,7 @@ const SOURCES = [
     category: 'National theatre corroboration',
     scope: 'Kabuki productions organised by the National Theatre and National Bunraku Theatre',
     url: 'https://www2.ntj.jac.go.jp/dglib/plays/search?class=kabuki&division=plays&type=prog',
+    searchScope: 'www2.ntj.jac.go.jp/dglib',
     instructions: 'Use the title/production browsing controls. This is a partial collection, not a complete record of all Japanese theatres.',
     mode: 'title'
   },
@@ -44,6 +47,7 @@ const SOURCES = [
     category: 'Stage-video catalogue',
     scope: 'Catalogue of Japanese stage-performance video records, including traditional performing arts; check for a Kabuki item matching the production.',
     url: 'https://enpaku-jdta.jp/en',
+    searchScope: 'enpaku-jdta.jp',
     instructions: 'Search the play title, actor or troupe. Use a matching record as video-catalogue evidence; a recording date or video-release date is not automatically the original production month.',
     mode: 'media'
   },
@@ -53,6 +57,7 @@ const SOURCES = [
     category: 'Early post-war audio catalogue',
     scope: 'Digitised Kabuki SP-record collection covering 1907–1955; relevant to the early post-war overlap only.',
     url: 'https://www.dh-jac.net/db2/video/search_onishi.php',
+    searchScope: 'dh-jac.net/db2/video',
     instructions: 'Search for a play or actor where relevant. This is a recording catalogue, not a complete list of stage productions; use only as corroborating evidence for early post-war material.',
     mode: 'media'
   },
@@ -62,6 +67,7 @@ const SOURCES = [
     category: 'Historical audio catalogue',
     scope: 'Digitised Japanese 78-rpm recordings from the first half of the 20th century; only the 1945–1950 overlap is relevant to this post-war workflow.',
     url: 'https://rekion.dl.ndl.go.jp/?__lang=en',
+    searchScope: 'rekion.dl.ndl.go.jp',
     instructions: 'Search titles and actor names for relevant audio records. Many items are older than the post-war period; do not treat record issue dates as stage-production dates.',
     mode: 'media'
   },
@@ -71,6 +77,7 @@ const SOURCES = [
     category: 'Recording / media cross-reference',
     scope: 'Catalogued audio and video materials from ARC and participating institutions',
     url: 'https://www.dh-jac.net/db2/video/search_portal.php?lang=en',
+    searchScope: 'dh-jac.net/db2/video',
     instructions: 'Useful for locating a recording or media catalogue entry. A recording date or upload date is not automatically the original stage-production date.',
     mode: 'media'
   },
@@ -80,6 +87,7 @@ const SOURCES = [
     category: 'Cast identity cross-reference',
     scope: 'Post-war Kabuki actor profiles and related research resources',
     url: 'https://www.actors.or.jp/chosa/index.html',
+    searchScope: 'actors.or.jp/chosa',
     instructions: 'Use this to check actor biographies and stage names after you have a possible cast list; it is not a substitute for a production record.',
     mode: 'cast'
   }
@@ -142,8 +150,43 @@ function sourceSearchText(input) {
   return `${input.title} ${input.year}年${String(input.month).padStart(2, '0')}月 歌舞伎 公演`;
 }
 
+function productionDateSearchTerms(input) {
+  const month = input.month;
+  const padded = String(month).padStart(2, '0');
+  const terms = [`${input.year}年${month}月`, `${input.year}年${padded}月`];
+
+  // Japanese records may use era years rather than Gregorian years.
+  if (input.year >= 1945 && input.year <= 1988) {
+    terms.push(`昭和${input.year - 1925}年${month}月`);
+  } else if (input.year === 1989) {
+    // January 1989 was Showa 64; Heisei began during January.
+    terms.push(`昭和64年${month}月`, `平成元年${month}月`, `平成1年${month}月`);
+  } else if (input.year >= 1990 && input.year <= 2018) {
+    terms.push(`平成${input.year - 1988}年${month}月`);
+  } else if (input.year === 2019) {
+    terms.push(`平成31年${month}月`, `令和元年${month}月`, `令和1年${month}月`);
+  } else if (input.year >= 2020) {
+    terms.push(`令和${input.year - 2018}年${month}月`);
+  }
+  return [...new Set(terms)];
+}
+
+/**
+ * Build a pre-filled web-results page restricted to the archive's own domain.
+ * These are search-engine index results, not a native archive API/query.
+ */
+export function buildArchiveResultsUrl(source, input) {
+  const scope = source.searchScope || new URL(source.url).hostname;
+  const title = cleanText(input.title, 180).replace(/[\"“”]/g, ' ').trim();
+  const dateTerms = productionDateSearchTerms(input);
+  const dateQuery = dateTerms.map((term) => `\"${term}\"`).join(' OR ');
+  const query = `site:${scope} \"${title}\" (${dateQuery}) ${input.year} ${input.month} 歌舞伎 Kabuki`;
+  return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+}
+
 function sourceCard(source, input) {
   const copied = sourceSearchText(input);
+  const resultsUrl = buildArchiveResultsUrl(source, input);
   const modeLabel = source.mode === 'date' ? 'Date-focused' : source.mode === 'media' ? 'Media catalogue' : source.mode === 'cast' ? 'Cast reference' : 'Title-focused';
   return `
     <article class="kpl-source-card">
@@ -152,10 +195,11 @@ function sourceCard(source, input) {
       <p class="kpl-source-scope">${esc(source.scope)}</p>
       <p>${esc(source.instructions)}</p>
       <div class="kpl-card-actions">
-        <a class="kpl-button kpl-button-primary" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">Open official database ↗</a>
+        <a class="kpl-button kpl-button-primary" href="${esc(resultsUrl)}" target="_blank" rel="noopener noreferrer">Search this archive (pre-filled) ↗</a>
+        <a class="kpl-button kpl-button-secondary" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">Open archive website</a>
         <button class="kpl-button kpl-button-secondary" type="button" data-copy="${esc(copied)}">Copy search details</button>
       </div>
-      <p class="kpl-source-footnote">Search page opens separately. The archive’s own search controls may require you to enter the terms again.</p>
+      <p class="kpl-source-footnote">The first button opens pre-filled web-index results restricted to this archive’s website, so you do not need to retype the title or production date. These are not live/native archive results and may omit records that search engines have not indexed. Use “Open archive website” for its own search controls.</p>
     </article>`;
 }
 
@@ -195,7 +239,7 @@ export class KabukiPostwarLookup {
         <div class="kpl-heading">
           <div class="kpl-kicker">POST-WAR ARCHIVE · 1945–PRESENT</div>
           <h2 id="kpl-title">Find a Kabuki production</h2>
-          <p>Enter the title and original production year/month. This opens the official archive search pages; it does not automatically import their protected records. Enter the details you verify in the candidate form, select “Use these details”, then save the completed entry below.</p>
+          <p>Enter the title and original production year/month. Each source button opens pre-filled web results restricted to that archive’s website, so you do not need to retype the search. These are search-engine index results, not automatic imports or native archive API results. Verify a record before adding it to your entry.</p>
         </div>
         <div class="kpl-search-form" role="group" aria-label="Search post-war Kabuki archives">
           <label class="kpl-field kpl-field-title"><span>Play / production title</span><input name="title" type="text" autocomplete="off" required maxlength="180" placeholder="e.g. Kanadehon Chūshingura / 仮名手本忠臣蔵"></label>
@@ -281,14 +325,14 @@ export class KabukiPostwarLookup {
     this.manualListSection.hidden = true;
     this.manualSection.hidden = false;
     this.sourceSection.hidden = false;
-    this.status.textContent = `Prepared searches for “${input.title}” · ${input.year}-${String(input.month).padStart(2, '0')}. Open the source records below; connected authorised feeds are checked separately.`;
+    this.status.textContent = `Prepared pre-filled results for “${input.title}” · ${input.year}-${String(input.month).padStart(2, '0')}. Each source button opens a search limited to that archive’s website; authorised feeds are checked separately.`;
     this.status.className = 'kpl-status';
     this.sourceGrid.innerHTML = SOURCES.map((source) => sourceCard(source, input)).join('');
     this.apiResults.hidden = this.adapters.length === 0;
     this.matchGrid.innerHTML = '';
 
     if (!this.adapters.length) {
-      this.status.textContent += ' No authorised automatic data feed is connected. Open a source below, verify its record, enter the details in “Enter a source record manually”, and use the candidate to fill this entry.';
+      this.status.textContent += ' No authorised automatic data feed is connected. Use the pre-filled archive-site results below, verify a record, enter its details in “Enter a source record manually”, and use the candidate to fill this entry.';
       return;
     }
 
