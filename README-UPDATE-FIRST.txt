@@ -1,9 +1,15 @@
-KABUKI WATCH LOG — MAP FIX UPDATE
+KABUKI WATCH LOG — COMBINED POST-WAR LOOKUP UPDATE
 
-This package adds theatre-name auto-location and fixes the map picker on iPhone.
+This is the combined website update based on your uploaded Auto-Theatre-Map-Mobile-Fix ZIP. It keeps the existing watch log, theatre map, and Firebase sync, and integrates the post-war production lookup into the Add Entry form.
 
-IMPORTANT: Keep your existing firebase-config.js file in GitHub; it is omitted from this ZIP.
+INSTALLATION:
+1. Back up your current GitHub repository.
+2. Extract this ZIP.
+3. Upload the extracted files and folders to the root of your existing GitHub repository (the same folder that contains index.html), replacing files with matching names.
+4. KEEP your existing firebase-config.js file in GitHub unchanged. It is not included in this ZIP.
+5. Do not change your Firebase Authentication settings or Firestore rules for this update.
 
-Upload all files from the extracted folder to the root of your existing GitHub repository, replacing files with matching names, then commit.
+Read README-POSTWAR-LOOKUP-INTEGRATION.md for the full feature and installation notes.
 
-For details, read README-MAP-AND-KABUKIDB-UPDATE.md. Direct KabukiDB data extraction is not included: the database does not document a public API in its public pages, the dataset is identified as copyrighted, and GitHub Pages cannot read another site's HTML unless CORS is enabled. The official KabukiDB link remains available.
+IMPORTANT DATA ACCESS NOTE:
+The archive panel opens official archive search pages and lets you capture and confirm candidate details. It does not scrape external archive pages or claim automatic imports. A true automatic data feed requires an API, licensed dataset, or backend endpoint that the source owner permits.
