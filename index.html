@@ -192,7 +192,7 @@
     .cast-list li{padding-left:2px}
     .cast-role{font-weight:750;color:#49352a}
     .cast-actor-link{font-size:10px;margin-left:5px;color:#8e3029}
-    #castAssignments{min-height:132px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+    #mainCharacterAssignments,#supportingCharacterAssignments{min-height:112px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
     .inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
     .danger-note{font-size:10px;color:#8d3c31;line-height:1.5}
     @media(max-width:780px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -342,8 +342,8 @@
           <div class="field performance-only"><label for="medium">Viewing medium</label><select id="medium"><option>Live</option><option>DVD / Blu-ray</option><option>Online / Streaming</option><option>TV / Broadcast</option><option>Cinema</option><option>Other</option></select></div>
           <div class="field performance-only"><label for="rating">Your rating</label><select id="rating"><option value="">Not rated</option><option value="5">★★★★★ — Outstanding</option><option value="4">★★★★☆ — Excellent</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Not for me</option></select></div>
           <div class="field full performance-only"><label for="playName">Play / production title *</label><input id="playName" type="text" placeholder="e.g. Kanadehon Chūshingura" maxlength="180" required></div>
-          <div class="field full performance-only"><label for="castAssignments">Roles / characters = actors / performers</label><textarea id="castAssignments" rows="5" placeholder="白拍子花子 = [坂東玉三郎(5代目)](http://www.kabuki.ne.jp/meikandb/meikan/actor/182)
-白拍子花子 = [尾上菊之助(5代目)](http://www.kabuki.ne.jp/meikandb/meikan/actor/78)" maxlength="6000"></textarea><p class="field-help">Enter one assignment per line in the format <strong>role = actor</strong>. You can paste a Markdown actor link as shown. Each saved performer creates or updates an Actor Profile, and each role creates a Role Profile. Use another line when multiple actors portray the same role.</p></div>
+          <div class="field full performance-only"><label for="mainCharacterAssignments">Main characters</label><textarea id="mainCharacterAssignments" rows="4" placeholder="白拍子花子 = 坂東玉三郎(5代目)" maxlength="6000"></textarea><p class="field-help">Enter one assignment per line in the format <strong>role = actor</strong>. Markdown actor links are also supported.</p></div>
+          <div class="field full performance-only"><label for="supportingCharacterAssignments">Supporting characters</label><textarea id="supportingCharacterAssignments" rows="4" placeholder="白拍子花子 = 坂東玉三郎(5代目)" maxlength="6000"></textarea><p class="field-help">Enter one assignment per line in the format <strong>role = actor</strong>. These assignments also appear in Actor Profiles and Role Profiles.</p></div>
           <div class="field"><label for="venue">Theatre / venue</label><input id="venue" type="text" placeholder="e.g. Kabukiza Theatre" autocomplete="off"><p class="field-help" id="venueHelp">Enter the theatre name. When you leave this field, the app will try to locate the venue automatically.</p><div class="inline-actions"><button class="btn btn-soft btn-mini" id="autoLocateVenueBtn" type="button">⌖ Find theatre automatically</button><button class="btn btn-soft btn-mini" id="pinVenueBtn" type="button">Adjust pin on map</button></div><div class="pin-status" id="venuePinStatus" aria-live="polite">Location not pinned yet</div><div class="geocode-choice-panel" id="venueGeocodeChoices" hidden><label for="venueGeocodeSelect">Several possible matches were found. Choose the correct theatre:</label><select id="venueGeocodeSelect"></select><button class="btn btn-primary btn-mini" id="useGeocodeChoice" type="button">Use selected theatre</button></div></div>
           <div class="field visit-only"><label for="visitType">Type of visit</label><select id="visitType"><option value="General visit">General visit</option><option value="Guided tour">Guided tour</option><option value="Theatre tour">Theatre tour</option><option value="Exhibition / museum">Exhibition / museum</option><option value="Backstage visit">Backstage visit</option><option value="Other">Other</option></select></div>
           <div class="field full performance-only"><label for="watchUrl">Recording / streaming link</label><input id="watchUrl" type="url" inputmode="url" placeholder="https://…"><p class="field-help">Paste a link to the performance, replay or official production page.</p></div>
@@ -440,8 +440,20 @@
   function loadRecords() {
     try { const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(parsed)?parsed.filter(r=>r&&typeof r.id==='string').map(migrateRecord):[]; } catch { return []; }
   }
+  function cleanCastAssignments(list, group) {
+    return (Array.isArray(list)?list:[]).map(item=>({role:String(item.role||'').trim(),actor:String(item.actor||'').trim(),actorUrl:validHttpUrl(item.actorUrl||''),group:item.group==='supporting'?'supporting':(item.group==='main'?'main':group)})).filter(item=>item.actor);
+  }
   function migrateRecord(r) {
-    return {...r,recordType:r.recordType==='theatreVisit'?'theatreVisit':'performance',date:r.date||'',originalPerformanceDate:r.originalPerformanceDate||'',productionMonth:r.productionMonth||'',productionYear:r.productionYear||null,productionMonthNumber:r.productionMonthNumber||null,productionSceneTitle:r.productionSceneTitle||'',productionSourceName:r.productionSourceName||'',productionSourceUrl:r.productionSourceUrl||'',productionConfirmedAt:r.productionConfirmedAt||'',productionMatchConfidence:r.productionMatchConfidence??null,productionConfirmedByUser:Boolean(r.productionConfirmedByUser),play:r.play||'',actors:r.actors||'',castAssignments:Array.isArray(r.castAssignments)?r.castAssignments.map(item=>({role:String(item.role||''),actor:String(item.actor||''),actorUrl:validHttpUrl(item.actorUrl||'')})).filter(item=>item.actor):[],medium:r.medium||'Other',role:r.role||'',production:r.production||'',venue:r.venue||'',venueLat:r.venueLat!==null&&r.venueLat!==undefined&&r.venueLat!==''&&Number.isFinite(Number(r.venueLat))?Number(r.venueLat):null,venueLng:r.venueLng!==null&&r.venueLng!==undefined&&r.venueLng!==''&&Number.isFinite(Number(r.venueLng))?Number(r.venueLng):null,visitType:r.visitType||'General visit',venueLocation:'',url:r.url||'',kabukiDbUrl:r.kabukiDbUrl==='https://kabukidb.net/play'?'':(r.kabukiDbUrl||''),tags:r.tags||'',notes:r.notes||'',rating:r.rating||'',favorite:Boolean(r.favorite),status:r.status==='planned'?'planned':'watched',attachments:Array.isArray(r.attachments)?r.attachments.map(({dataUrl,...m})=>m):[],createdAt:r.createdAt||new Date().toISOString(),updatedAt:r.updatedAt||r.createdAt||new Date().toISOString()};
+    let legacy=cleanCastAssignments(r.castAssignments,'main');
+    if(!legacy.length && !Array.isArray(r.mainCharacterAssignments) && !Array.isArray(r.supportingCharacterAssignments)){
+      const oldActors=actorNames(r.actors||'');
+      const oldRoles=String(r.role||'').split(/[;；\n]+/).map(x=>x.trim()).filter(Boolean);
+      legacy=oldActors.map((actor,index)=>({role:oldRoles.length===1?oldRoles[0]:(oldRoles[index]||''),actor,actorUrl:'',group:'main'}));
+    }
+    const main=Array.isArray(r.mainCharacterAssignments)?cleanCastAssignments(r.mainCharacterAssignments,'main'):legacy.map(item=>({...item,group:'main'}));
+    const supporting=Array.isArray(r.supportingCharacterAssignments)?cleanCastAssignments(r.supportingCharacterAssignments,'supporting'):[];
+    const combined=[...main.map(item=>({...item,group:'main'})),...supporting.map(item=>({...item,group:'supporting'}))];
+    return {...r,recordType:r.recordType==='theatreVisit'?'theatreVisit':'performance',date:r.date||'',originalPerformanceDate:r.originalPerformanceDate||'',productionMonth:r.productionMonth||'',productionYear:r.productionYear||null,productionMonthNumber:r.productionMonthNumber||null,productionSceneTitle:r.productionSceneTitle||'',productionSourceName:r.productionSourceName||'',productionSourceUrl:r.productionSourceUrl||'',productionConfirmedAt:r.productionConfirmedAt||'',productionMatchConfidence:r.productionMatchConfidence??null,productionConfirmedByUser:Boolean(r.productionConfirmedByUser),play:r.play||'',actors:r.actors||'',mainCharacterAssignments:main,supportingCharacterAssignments:supporting,castAssignments:combined,medium:r.medium||'Other',role:r.role||'',production:r.production||'',venue:r.venue||'',venueLat:r.venueLat!==null&&r.venueLat!==undefined&&r.venueLat!==''&&Number.isFinite(Number(r.venueLat))?Number(r.venueLat):null,venueLng:r.venueLng!==null&&r.venueLng!==undefined&&r.venueLng!==''&&Number.isFinite(Number(r.venueLng))?Number(r.venueLng):null,visitType:r.visitType||'General visit',venueLocation:'',url:r.url||'',kabukiDbUrl:r.kabukiDbUrl==='https://kabukidb.net/play'?'':(r.kabukiDbUrl||''),tags:r.tags||'',notes:r.notes||'',rating:r.rating||'',favorite:Boolean(r.favorite),status:r.status==='planned'?'planned':'watched',attachments:Array.isArray(r.attachments)?r.attachments.map(({dataUrl,...m})=>m):[],createdAt:r.createdAt||new Date().toISOString(),updatedAt:r.updatedAt||r.createdAt||new Date().toISOString()};
   }
   function persist() {
     try { localStorage.setItem(STORAGE_KEY,JSON.stringify(records.map(stripMediaData)));window.dispatchEvent(new CustomEvent('kabuki:data-changed'));return true; }
@@ -479,16 +491,20 @@
     return {assignments,invalidLines};
   }
   function castAssignmentsForRecord(record) {
+    if(Array.isArray(record.mainCharacterAssignments)||Array.isArray(record.supportingCharacterAssignments)){
+      return [...cleanCastAssignments(record.mainCharacterAssignments,'main').map(item=>({...item,group:'main'})),...cleanCastAssignments(record.supportingCharacterAssignments,'supporting').map(item=>({...item,group:'supporting'}))];
+    }
     if(Array.isArray(record.castAssignments)&&record.castAssignments.length){
-      return record.castAssignments.map(item=>({role:String(item.role||'').trim(),actor:String(item.actor||'').trim(),actorUrl:validHttpUrl(item.actorUrl||'')})).filter(item=>item.actor);
+      return cleanCastAssignments(record.castAssignments,'main');
     }
     const actors=actorNames(record.actors||'');
     const roles=String(record.role||'').split(/[;；\n]+/).map(x=>x.trim()).filter(Boolean);
     if(!actors.length)return [];
-    return actors.map((actor,index)=>({role:roles.length===1?roles[0]:(roles[index]||''),actor,actorUrl:''}));
+    return actors.map((actor,index)=>({role:roles.length===1?roles[0]:(roles[index]||''),actor,actorUrl:'',group:'main'}));
   }
-  function formatCastInput(record) {
-    return castAssignmentsForRecord(record).map(item=>`${item.role?item.role+' = ':''}${item.actorUrl?`[${item.actor}](${item.actorUrl})`:item.actor}`).join('\n');
+  function formatCastInput(record, group='main') {
+    const assignments=group==='supporting'?cleanCastAssignments(record.supportingCharacterAssignments,'supporting'):Array.isArray(record.mainCharacterAssignments)?cleanCastAssignments(record.mainCharacterAssignments,'main'):castAssignmentsForRecord(record).filter(item=>item.group!=='supporting');
+    return assignments.map(item=>`${item.role?item.role+' = ':''}${item.actorUrl?`[${item.actor}](${item.actorUrl})`:item.actor}`).join('\n');
   }
   function venueKey(value) { return String(value||'').trim().toLocaleLowerCase().replace(/\s+/g,' '); }
   function coordinatesForVenue(venue) { const key=venueKey(venue);if(!key)return null;const found=activeRecords().find(r=>venueKey(r.venue)===key&&Number.isFinite(Number(r.venueLat))&&Number.isFinite(Number(r.venueLng))&&r.venueLat!==null&&r.venueLng!==null);return found?{lat:Number(found.venueLat),lng:Number(found.venueLng)}:null; }
@@ -560,7 +576,9 @@
     const tags=String(r.tags||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,8);
     const assignments=!isVisit?castAssignmentsForRecord(r):[];
     const extras=[r.venue&&`<strong>Theatre:</strong> ${esc(r.venue)}`,!isVisit&&r.productionMonth&&`<strong>Original production month:</strong> ${esc(formatProductionMonth(r.productionMonth))}`,!isVisit&&r.originalPerformanceDate&&`<strong>Exact performance date:</strong> ${esc(formatDate(r.originalPerformanceDate))}`,!isVisit&&r.productionSceneTitle&&`<strong>Scene / alternate title:</strong> ${esc(r.productionSceneTitle)}`,isVisit&&`<strong>Visit:</strong> ${esc(r.visitType||'General visit')}`].filter(Boolean);
-    const castLine=assignments.length?`<div class="entry-meta"><strong>Roles / performers:</strong><ul class="cast-list">${assignments.map(item=>`<li>${item.role?`<button class="entry-role" data-action="role-open" data-role="${esc(item.role)}"><span class="cast-role">${esc(item.role)}</span></button> = `:''}<button class="entry-actor" data-action="actor-open" data-actor="${esc(item.actor)}">${esc(item.actor)}</button>${item.actorUrl?`<a class="cast-actor-link" href="${esc(item.actorUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(item.actor)} actor reference">↗ reference</a>`:''}</li>`).join('')}</ul></div>`:'';
+    const renderCastGroup=(label,items)=>items.length?`<div class="entry-meta"><strong>${label}:</strong><ul class="cast-list">${items.map(item=>`<li>${item.role?`<button class="entry-role" data-action="role-open" data-role="${esc(item.role)}"><span class="cast-role">${esc(item.role)}</span></button> = `:''}<button class="entry-actor" data-action="actor-open" data-actor="${esc(item.actor)}">${esc(item.actor)}</button>${item.actorUrl?`<a class="cast-actor-link" href="${esc(item.actorUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(item.actor)} actor reference">↗ reference</a>`:''}</li>`).join('')}</ul></div>`:'';
+    const mainCast=assignments.filter(item=>item.group!=='supporting'),supportingCast=assignments.filter(item=>item.group==='supporting');
+    const castLine=renderCastGroup('Main characters',mainCast)+renderCastGroup('Supporting characters',supportingCast);
     const extraHTML=extras.length?`<p class="entry-meta">${extras.join(' <span aria-hidden="true">·</span> ')}</p>`:'';
     const note=r.notes?`<details class="entry-meta"><summary style="cursor:pointer;font-weight:800;color:#8f3029">${isVisit?'Visit notes':'Personal notes'}</summary><p style="white-space:pre-wrap;margin:7px 0 0">${esc(r.notes)}</p></details>`:'';
     const tagHTML=tags.length?`<div class="entry-badges">${tags.map(t=>`<span class="subtag">${esc(t)}</span>`).join('')}</div>`:'';
@@ -663,7 +681,7 @@
   }
   function editRecord(record) {
     hideGeocodeChoices();editingId=record.id;pendingAttachments=(record.attachments||[]).map(a=>({...a}));originalAttachmentIds=pendingAttachments.map(a=>a.id);newAttachmentIds=[];
-    $('entryType').value=record.recordType==='theatreVisit'?'theatreVisit':'performance';$('recordStatus').value=record.status||'watched';$('visitType').value=record.visitType||'General visit';$('watchDate').value=record.date||'';$('originalPerformanceDate').value=record.originalPerformanceDate||'';$('productionMonth').value=record.productionMonth||'';pendingVenuePin=Number.isFinite(Number(record.venueLat))&&record.venueLat!==null&&Number.isFinite(Number(record.venueLng))&&record.venueLng!==null?{lat:Number(record.venueLat),lng:Number(record.venueLng)}:coordinatesForVenue(record.venue);pendingVenueKey=pendingVenuePin?venueKey(record.venue):'';$('medium').value=record.medium||'Other';$('playName').value=record.play||'';$('castAssignments').value=formatCastInput(record);$('venue').value=record.venue||'';$('rating').value=record.rating||'';$('watchUrl').value=record.url||'';$('tags').value=record.tags||'';$('notes').value=record.notes||'';$('favorite').checked=Boolean(record.favorite);
+    $('entryType').value=record.recordType==='theatreVisit'?'theatreVisit':'performance';$('recordStatus').value=record.status||'watched';$('visitType').value=record.visitType||'General visit';$('watchDate').value=record.date||'';$('originalPerformanceDate').value=record.originalPerformanceDate||'';$('productionMonth').value=record.productionMonth||'';pendingVenuePin=Number.isFinite(Number(record.venueLat))&&record.venueLat!==null&&Number.isFinite(Number(record.venueLng))&&record.venueLng!==null?{lat:Number(record.venueLat),lng:Number(record.venueLng)}:coordinatesForVenue(record.venue);pendingVenueKey=pendingVenuePin?venueKey(record.venue):'';$('medium').value=record.medium||'Other';$('playName').value=record.play||'';$('mainCharacterAssignments').value=formatCastInput(record,'main');$('supportingCharacterAssignments').value=formatCastInput(record,'supporting');$('venue').value=record.venue||'';$('rating').value=record.rating||'';$('watchUrl').value=record.url||'';$('tags').value=record.tags||'';$('notes').value=record.notes||'';$('favorite').checked=Boolean(record.favorite);
     $('cancelBtn').hidden=false;updateDateRequired();updatePinStatus();renderPendingAttachments();setTab('form');
   }
   document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.tab)));
@@ -700,8 +718,10 @@
     const recordType=$('entryType').value,isVisit=recordType==='theatreVisit';
     const status=isVisit?'watched':$('recordStatus').value,date=$('watchDate').value,play=$('playName').value.trim(),url=$('watchUrl').value.trim();
     const venue=$('venue').value.trim();
-    const castResult=isVisit?{assignments:[],invalidLines:[]}:parseCastInput($('castAssignments').value);
-    if(castResult.invalidLines.length){showNotice(`Please use “role = actor” on each non-empty line. Check line${castResult.invalidLines.length===1?'':'s'} ${castResult.invalidLines.join(', ')}.`,true);$('castAssignments').focus();return;}
+    const mainCastResult=isVisit?{assignments:[],invalidLines:[]}:parseCastInput($('mainCharacterAssignments').value);
+    const supportingCastResult=isVisit?{assignments:[],invalidLines:[]}:parseCastInput($('supportingCharacterAssignments').value);
+    if(mainCastResult.invalidLines.length){showNotice(`Main characters: use “role = actor” on each non-empty line. Check line${mainCastResult.invalidLines.length===1?'':'s'} ${mainCastResult.invalidLines.join(', ')}.`,true);$('mainCharacterAssignments').focus();return;}
+    if(supportingCastResult.invalidLines.length){showNotice(`Supporting characters: use “role = actor” on each non-empty line. Check line${supportingCastResult.invalidLines.length===1?'':'s'} ${supportingCastResult.invalidLines.join(', ')}.`,true);$('supportingCharacterAssignments').focus();return;}
     if(venue&&!coordinatesForVenue(venue)&&!(pendingVenuePin&&pendingVenueKey===venueKey(venue))) await autoLocateTheatre(venue,'form');
     if(geocodeCandidates.length&&venueKey(geocodeCandidateVenue)===venueKey(venue)){showNotice('Choose the correct theatre match before saving this entry, or use Adjust pin on map.',true);return;}
     const reusedPin=coordinatesForVenue(venue);const venuePin=(pendingVenuePin&&pendingVenueKey===venueKey(venue))?pendingVenuePin:reusedPin;
@@ -711,10 +731,12 @@
     if(!isVisit&&url&&!validHttpUrl(url)){showNotice('Please use a complete http:// or https:// recording link.',true);return;}
     const now=new Date().toISOString(),old=editingId?records.find(r=>r.id===editingId):null;
     const originalPerformanceDate=!isVisit?$('originalPerformanceDate').value:'';const productionMonth=!isVisit?$('productionMonth').value:'';const [productionYearPart,productionMonthPart]=productionMonth?productionMonth.split('-'):[];const productionYear=productionYearPart?Number(productionYearPart):null;const productionMonthNumber=productionMonthPart?Number(productionMonthPart):null;
-    const castAssignments=isVisit?[]:castResult.assignments;
+    const mainCharacterAssignments=isVisit?[]:mainCastResult.assignments.map(item=>({...item,group:'main'}));
+    const supportingCharacterAssignments=isVisit?[]:supportingCastResult.assignments.map(item=>({...item,group:'supporting'}));
+    const castAssignments=[...mainCharacterAssignments,...supportingCharacterAssignments];
     const actorList=[...new Map(castAssignments.map(item=>[actorIdentity(item.actor),item.actor])).values()];
     const roleList=[...new Set(castAssignments.map(item=>item.role).filter(Boolean))];
-    const entry={...(old||{}),id:editingId||makeId(),recordType,status,date,originalPerformanceDate,productionMonth,productionYear,productionMonthNumber,play:isVisit?'':play,actors:isVisit?'':actorList.join(', '),castAssignments,medium:isVisit?'Theatre visit':$('medium').value,role:isVisit?'':roleList.join('; '),venue,venueLat:venuePin?venuePin.lat:null,venueLng:venuePin?venuePin.lng:null,venueLocation:'',venueLocationSource:venuePin?'OpenStreetMap Nominatim':'',venueGeocodeLabel:venuePin?(geocodeCacheRead()[venueKey(venue)]?.label||venue):'',visitType:isVisit?$('visitType').value:'',rating:isVisit?'':$('rating').value,url:isVisit?'':validHttpUrl(url),tags:isVisit?'':$('tags').value.trim(),notes:$('notes').value.trim(),favorite:isVisit?false:$('favorite').checked,attachments:pendingAttachments.map(a=>({...a})),createdAt:old?.createdAt||now,updatedAt:now};
+    const entry={...(old||{}),id:editingId||makeId(),recordType,status,date,originalPerformanceDate,productionMonth,productionYear,productionMonthNumber,play:isVisit?'':play,actors:isVisit?'':actorList.join(', '),mainCharacterAssignments,supportingCharacterAssignments,castAssignments,medium:isVisit?'Theatre visit':$('medium').value,role:isVisit?'':roleList.join('; '),venue,venueLat:venuePin?venuePin.lat:null,venueLng:venuePin?venuePin.lng:null,venueLocation:'',venueLocationSource:venuePin?'OpenStreetMap Nominatim':'',venueGeocodeLabel:venuePin?(geocodeCacheRead()[venueKey(venue)]?.label||venue):'',visitType:isVisit?$('visitType').value:'',rating:isVisit?'':$('rating').value,url:isVisit?'':validHttpUrl(url),tags:isVisit?'':$('tags').value.trim(),notes:$('notes').value.trim(),favorite:isVisit?false:$('favorite').checked,attachments:pendingAttachments.map(a=>({...a})),createdAt:old?.createdAt||now,updatedAt:now};
     if(old)records=records.map(r=>r.id===editingId?entry:r);else records.push(entry);
     if(venuePin&&venue){const key=venueKey(venue);records=records.map(r=>venueKey(r.venue)===key?{...r,venueLat:venuePin.lat,venueLng:venuePin.lng,updatedAt:now}:r);}
     if(persist()){
