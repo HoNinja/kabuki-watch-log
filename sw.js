@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kabuki-watch-log-v16-alternate-titles-scene';
+const CACHE_NAME = 'kabuki-watch-log-v17-documentary-records';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './kumadori-emblem.png', './firebase-config.js', './firebase-sync.js', './firestore.rules'];
 const NETWORK_FIRST = new Set(['/', '/index.html', '/firebase-config.js', '/firebase-sync.js']);
 self.addEventListener('install', event => {
