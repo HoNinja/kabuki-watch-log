@@ -526,6 +526,36 @@
     });
     return {assignments,invalidLines};
   }
+  function parseLinkedNamesInput(value) {
+    const items=[],invalidLines=[];
+    String(value||'').split(/\r?\n/).forEach((raw,index)=>{
+      const line=raw.trim();if(!line)return;
+      const clean=line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'');
+      const markdown=clean.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+      let name='',url='';
+      if(markdown){name=markdown[1].trim();url=validHttpUrl(markdown[2]);}
+      else {
+        const split=clean.search(/[=＝]/);
+        if(split>=0){name=clean.slice(0,split).trim();const rawUrl=clean.slice(split+1).trim();url=validHttpUrl(rawUrl);if(!rawUrl||!url){invalidLines.push(index+1);return;}}
+        else name=clean;
+      }
+      if(!name){invalidLines.push(index+1);return;}
+      items.push({name,url});
+    });
+    const unique=[...new Map(items.map(item=>[item.name.normalize('NFKC').toLocaleLowerCase(),item])).values()];
+    return {items:unique,invalidLines};
+  }
+  function formatLinkedNamesInput(items,legacyValue='') {
+    const linked=cleanLinkedNames(items);
+    if(linked.length)return linked.map(item=>item.url?'['+item.name+']('+item.url+')':item.name).join('\n');
+    const legacy=String(legacyValue||'').split(/[,;；、\n]+/).map(name=>name.trim()).filter(Boolean);
+    return legacy.join('\n');
+  }
+  function documentarySubjectItems(record) {
+    const linked=cleanLinkedNames(record.documentarySubjectLinks);
+    if(linked.length)return linked;
+    return String(record.documentarySubjects||'').split(/[,;；、\n]+/).map(name=>name.trim()).filter(Boolean).map(name=>({name,url:''}));
+  }
   function castAssignmentsForRecord(record) {
     if(Array.isArray(record.mainCharacterAssignments)||Array.isArray(record.supportingCharacterAssignments)||Array.isArray(record.mainAlternatingCharacterAssignments)||Array.isArray(record.supportingAlternatingCharacterAssignments)){
       return [
@@ -642,8 +672,7 @@
       isDoc&&r.documentaryBroadcaster&&`<strong>Broadcaster / channel:</strong> ${esc(r.documentaryBroadcaster)}`,
       isDoc&&r.documentarySeries&&`<strong>Series / programme:</strong> ${esc(r.documentarySeries)}`,
       isDoc&&r.documentaryEpisode&&`<strong>Episode:</strong> ${esc(r.documentaryEpisode)}`,
-      isDoc&&r.documentaryDirector&&`<strong>Director / credits:</strong> ${esc(r.documentaryDirector)}`,
-      isDoc&&r.documentarySubjects&&`<strong>Kabuki subjects:</strong> ${esc(r.documentarySubjects)}`
+      isDoc&&r.documentaryDirector&&`<strong>Director / credits:</strong> ${esc(r.documentaryDirector)}`
     ].filter(Boolean);
     const renderCastGroup=(label,items,group)=>items.length?`<div class="entry-meta"><strong>${label}:</strong><ul class="cast-list">${items.map(item=>`<li>${item.role?`<button class="entry-role" data-action="role-open" data-group="${group}" data-role="${esc(item.role)}"><span class="cast-role">${esc(item.role)}</span></button> = `:''}<button class="entry-actor" data-action="actor-open" data-group="${group}" data-actor="${esc(item.actor)}">${esc(item.actor)}</button>${item.actorUrl?`<a class="cast-actor-link" href="${esc(item.actorUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(item.actor)} actor reference">↗ reference</a>`:''}</li>`).join('')}</ul></div>`:'';
     const renderAlternatingCast=(label,items,group)=>{
@@ -655,6 +684,9 @@
     const mainCast=assignments.filter(item=>item.group==='main'&&!item.alternating),supportingCast=assignments.filter(item=>item.group==='supporting'&&!item.alternating);
     const mainAlternating=assignments.filter(item=>item.group==='main'&&item.alternating),supportingAlternating=assignments.filter(item=>item.group==='supporting'&&item.alternating);
     const castLine=isDoc||isVisit?'':renderCastGroup('Main characters',mainCast,'main')+renderAlternatingCast('Main characters — alternating performers',mainAlternating,'main')+renderCastGroup('Supporting characters',supportingCast,'supporting')+renderAlternatingCast('Supporting characters — alternating performers',supportingAlternating,'supporting');
+    const renderDocSubjects=items=>items.length?'<div class="entry-meta"><strong>Kabuki subjects / productions:</strong> '+items.map(item=>item.url?'<a class="link-out" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.name)+' ↗</a>':esc(item.name)).join(' · ')+'</div>':'';
+    const renderDocActors=(label,items,group)=>items.length?'<div class="entry-meta"><strong>'+label+':</strong> '+items.map(item=>'<button class="entry-actor" data-action="actor-open" data-group="'+group+'" data-actor="'+esc(item.name)+'">'+esc(item.name)+'</button>'+(item.url?' <a class="cast-actor-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(item.name)+' actor reference">↗ reference</a>':'')).join(' · ')+'</div>':'';
+    const documentaryLinks=isDoc?renderDocSubjects(documentarySubjectItems(r))+renderDocActors('Main actors / performers',cleanLinkedNames(r.documentaryMainActors),'main')+renderDocActors('Supporting actors / performers',cleanLinkedNames(r.documentarySupportingActors),'supporting'):'';
     const extraHTML=extras.length?`<p class="entry-meta">${extras.join(' <span aria-hidden="true">·</span> ')}</p>`:'';
     const note=r.notes?`<details class="entry-meta"><summary style="cursor:pointer;font-weight:800;color:#8f3029">Notes</summary><p style="white-space:pre-wrap;margin:7px 0 0">${esc(r.notes)}</p></details>`:'';
     const tagHTML=tags.length?`<div class="entry-badges">${tags.map(t=>`<span class="subtag">${esc(t)}</span>`).join('')}</div>`:'';
@@ -665,7 +697,7 @@
     const map=!isDoc&&r.venue&&r.venueLat!==null&&r.venueLat!==undefined&&r.venueLng!==null&&r.venueLng!==undefined&&Number.isFinite(Number(r.venueLat))&&Number.isFinite(Number(r.venueLng))?'<span class="small-note">⌖ Pinned on theatre map</span>':'';
     const actions=showActions?`<div class="entry-actions">${!isVisit&&!isDoc?`<button class="text-btn fav" data-action="favorite" data-id="${esc(r.id)}" aria-label="${r.favorite?'Remove from':'Add to'} favorites" title="${r.favorite?'Remove favorite':'Add favorite'}">${r.favorite?'★':'☆'}</button>`:''}${r.status==='planned'&&!isVisit?`<button class="text-btn" data-action="mark-watched" data-id="${esc(r.id)}">Mark watched</button>`:''}<button class="text-btn" data-action="edit" data-id="${esc(r.id)}">Edit</button><button class="text-btn delete" data-action="delete" data-id="${esc(r.id)}">Delete</button></div>`:'';
     const linkLabel=isDoc?'Open viewing / streaming link':r.medium==='Online / Streaming'?'Open recording':'Open performance link';
-    return `<article class="entry"><div class="entry-top"><div><h3 class="entry-title">${esc(title)}</h3><div class="entry-date">${isDoc?'Watched: ':''}${esc(formatDate(r.date))} ${rating?`<span aria-hidden="true"> · </span>${rating}`:''} · ${status}</div></div><span class="tag">${isVisit?'Visit':isDoc?esc(r.medium||'Documentary'):esc(r.medium)}</span></div>${castLine}${extraHTML}${note}${tagHTML}${attach}<div class="entry-footer"><div class="entry-links">${link?`<a class="link-out" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${linkLabel} ↗</a>`:''}${officialPageLink?`<a class="link-out" href="${esc(officialPageLink)}" target="_blank" rel="noopener noreferrer">Official page / source ↗</a>`:''}${kabukiDbLink?`<a class="link-out" href="${esc(kabukiDbLink)}" target="_blank" rel="noopener noreferrer">KabukiDB ↗</a>`:''}${map}</div>${actions}</div></article>`;
+    return `<article class="entry"><div class="entry-top"><div><h3 class="entry-title">${esc(title)}</h3><div class="entry-date">${isDoc?'Watched: ':''}${esc(formatDate(r.date))} ${rating?`<span aria-hidden="true"> · </span>${rating}`:''} · ${status}</div></div><span class="tag">${isVisit?'Visit':isDoc?esc(r.medium||'Documentary'):esc(r.medium)}</span></div>${castLine}${documentaryLinks}${extraHTML}${note}${tagHTML}${attach}<div class="entry-footer"><div class="entry-links">${link?`<a class="link-out" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${linkLabel} ↗</a>`:''}${officialPageLink?`<a class="link-out" href="${esc(officialPageLink)}" target="_blank" rel="noopener noreferrer">Official page / source ↗</a>`:''}${kabukiDbLink?`<a class="link-out" href="${esc(kabukiDbLink)}" target="_blank" rel="noopener noreferrer">KabukiDB ↗</a>`:''}${map}</div>${actions}</div></article>`;
   }
   function emptyBlock(title,copy,mark='歌') { return `<div class="empty"><div class="symbol">${mark}</div><strong>${title}</strong><p>${copy}</p></div>`; }
   function hydrateMedia(root=document) {
@@ -688,7 +720,7 @@
     let shown=archiveRecords().filter(r=>{
       const visit=r.recordType==='theatreVisit';
       const doc=r.recordType==='documentary';
-      const hay=[r.play,r.documentaryOriginalTitle,r.documentaryDisplayTitle,r.broadcastDate,r.documentaryBroadcaster,r.documentaryCountry,r.documentaryLanguage,r.documentarySeries,r.documentaryEpisode,r.documentaryDirector,r.documentarySubjects,normaliseAlternateTitles(r.alternateTitles).join(' '),r.sceneName,r.productionSceneTitle,r.venue,r.actors,r.castAssignments?JSON.stringify(r.castAssignments):'',r.medium,r.date,r.role,r.tags,r.notes,r.visitType,r.url,r.officialPageUrl,r.kabukiDbUrl].join(' ').toLocaleLowerCase();
+      const hay=[r.play,r.documentaryOriginalTitle,r.documentaryDisplayTitle,r.broadcastDate,r.documentaryBroadcaster,r.documentaryCountry,r.documentaryLanguage,r.documentarySeries,r.documentaryEpisode,r.documentaryDirector,r.documentarySubjects,JSON.stringify(r.documentarySubjectLinks||[]),JSON.stringify(r.documentaryMainActors||[]),JSON.stringify(r.documentarySupportingActors||[]),normaliseAlternateTitles(r.alternateTitles).join(' '),r.sceneName,r.productionSceneTitle,r.venue,r.actors,r.castAssignments?JSON.stringify(r.castAssignments):'',r.medium,r.date,r.role,r.tags,r.notes,r.visitType,r.url,r.officialPageUrl,r.kabukiDbUrl].join(' ').toLocaleLowerCase();
       return (type==='all'||r.recordType===type)&&(visit||medium==='All'||r.medium===medium)&&(!q||hay.includes(q))&&(quickFilter!=='favorites'||(!visit&&!doc&&r.favorite))&&(quickFilter!=='withlink'||(!visit&&Boolean(validHttpUrl(r.url))));
     });
     shown=sortedRecords(shown,order);
@@ -763,7 +795,7 @@
   }
   function editRecord(record) {
     hideGeocodeChoices();editingId=record.id;pendingAttachments=(record.attachments||[]).map(a=>({...a}));originalAttachmentIds=pendingAttachments.map(a=>a.id);newAttachmentIds=[];
-    $('entryType').value=['theatreVisit','documentary'].includes(record.recordType)?record.recordType:'performance';$('recordStatus').value=record.status||'watched';$('visitType').value=record.visitType||'General visit';$('watchDate').value=record.date||'';$('documentaryOriginalTitle').value=record.documentaryOriginalTitle||'';$('documentaryDisplayTitle').value=record.documentaryDisplayTitle||'';$('broadcastDate').value=record.broadcastDate||'';$('documentaryBroadcaster').value=record.documentaryBroadcaster||'';$('documentarySeries').value=record.documentarySeries||'';$('documentaryEpisode').value=record.documentaryEpisode||'';$('documentaryDirector').value=record.documentaryDirector||'';$('documentarySubjects').value=record.documentarySubjects||'';$('documentaryMedium').value=record.recordType==='documentary'&&['TV / Broadcast','Online / Streaming','DVD / Blu-ray','Cinema','Other'].includes(record.medium)?record.medium:'TV / Broadcast';$('documentaryUrl').value=record.recordType==='documentary'?record.url||'':'';$('officialPageUrl').value=record.officialPageUrl||'';$('kabukiDbUrl').value=record.kabukiDbUrl||'';$('originalPerformanceDate').value=record.originalPerformanceDate||'';$('productionMonth').value=record.productionMonth||'';pendingVenuePin=Number.isFinite(Number(record.venueLat))&&record.venueLat!==null&&Number.isFinite(Number(record.venueLng))&&record.venueLng!==null?{lat:Number(record.venueLat),lng:Number(record.venueLng)}:coordinatesForVenue(record.venue);pendingVenueKey=pendingVenuePin?venueKey(record.venue):'';$('medium').value=record.medium||'Other';$('playName').value=record.play||'';$('alternateTitles').value=normaliseAlternateTitles(record.alternateTitles).join('\n');$('sceneName').value=record.sceneName||record.productionSceneTitle||'';$('mainCharacterAssignments').value=formatCastInput(record,'main',false);$('mainAlternatingCharacterAssignments').value=formatCastInput(record,'main',true);$('supportingCharacterAssignments').value=formatCastInput(record,'supporting',false);$('supportingAlternatingCharacterAssignments').value=formatCastInput(record,'supporting',true);$('venue').value=record.venue||'';$('rating').value=record.rating||'';$('watchUrl').value=record.url||'';$('tags').value=record.tags||'';$('notes').value=record.notes||'';$('favorite').checked=Boolean(record.favorite);
+    $('entryType').value=['theatreVisit','documentary'].includes(record.recordType)?record.recordType:'performance';$('recordStatus').value=record.status||'watched';$('visitType').value=record.visitType||'General visit';$('watchDate').value=record.date||'';$('documentaryOriginalTitle').value=record.documentaryOriginalTitle||'';$('documentaryDisplayTitle').value=record.documentaryDisplayTitle||'';$('broadcastDate').value=record.broadcastDate||'';$('documentaryBroadcaster').value=record.documentaryBroadcaster||'';$('documentarySeries').value=record.documentarySeries||'';$('documentaryEpisode').value=record.documentaryEpisode||'';$('documentaryDirector').value=record.documentaryDirector||'';$('documentarySubjects').value=formatLinkedNamesInput(record.documentarySubjectLinks,record.documentarySubjects);$('documentaryMainActors').value=formatLinkedNamesInput(record.documentaryMainActors);$('documentarySupportingActors').value=formatLinkedNamesInput(record.documentarySupportingActors);$('documentaryMedium').value=record.recordType==='documentary'&&['TV / Broadcast','Online / Streaming','DVD / Blu-ray','Cinema','Other'].includes(record.medium)?record.medium:'TV / Broadcast';$('documentaryUrl').value=record.recordType==='documentary'?record.url||'':'';$('officialPageUrl').value=record.officialPageUrl||'';$('kabukiDbUrl').value=record.kabukiDbUrl||'';$('originalPerformanceDate').value=record.originalPerformanceDate||'';$('productionMonth').value=record.productionMonth||'';pendingVenuePin=Number.isFinite(Number(record.venueLat))&&record.venueLat!==null&&Number.isFinite(Number(record.venueLng))&&record.venueLng!==null?{lat:Number(record.venueLat),lng:Number(record.venueLng)}:coordinatesForVenue(record.venue);pendingVenueKey=pendingVenuePin?venueKey(record.venue):'';$('medium').value=record.medium||'Other';$('playName').value=record.play||'';$('alternateTitles').value=normaliseAlternateTitles(record.alternateTitles).join('\n');$('sceneName').value=record.sceneName||record.productionSceneTitle||'';$('mainCharacterAssignments').value=formatCastInput(record,'main',false);$('mainAlternatingCharacterAssignments').value=formatCastInput(record,'main',true);$('supportingCharacterAssignments').value=formatCastInput(record,'supporting',false);$('supportingAlternatingCharacterAssignments').value=formatCastInput(record,'supporting',true);$('venue').value=record.venue||'';$('rating').value=record.rating||'';$('watchUrl').value=record.url||'';$('tags').value=record.tags||'';$('notes').value=record.notes||'';$('favorite').checked=Boolean(record.favorite);
     $('cancelBtn').hidden=false;updateDateRequired();updatePinStatus();renderPendingAttachments();setTab('form');
   }
   document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.tab)));
