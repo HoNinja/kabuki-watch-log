@@ -684,7 +684,7 @@
     const mainCast=assignments.filter(item=>item.group==='main'&&!item.alternating),supportingCast=assignments.filter(item=>item.group==='supporting'&&!item.alternating);
     const mainAlternating=assignments.filter(item=>item.group==='main'&&item.alternating),supportingAlternating=assignments.filter(item=>item.group==='supporting'&&item.alternating);
     const castLine=isDoc||isVisit?'':renderCastGroup('Main characters',mainCast,'main')+renderAlternatingCast('Main characters — alternating performers',mainAlternating,'main')+renderCastGroup('Supporting characters',supportingCast,'supporting')+renderAlternatingCast('Supporting characters — alternating performers',supportingAlternating,'supporting');
-    const renderDocSubjects=items=>items.length?'<div class="entry-meta"><strong>Kabuki subjects / productions:</strong> '+items.map(item=>item.url?'<a class="link-out" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.name)+' ↗</a>':esc(item.name)).join(' · ')+'</div>':'';
+    const renderDocSubjects=items=>items.length?'<div class="entry-meta"><strong>Kabuki subjects / productions:</strong> '+items.map(item=>'<button type="button" class="entry-role" data-action="subject-search" data-subject="'+esc(item.name)+'">'+esc(item.name)+'</button>'+(item.url?' <a class="cast-actor-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">↗ source</a>':'')).join(' · ')+'</div>':'';
     const renderDocActors=(label,items,group)=>items.length?'<div class="entry-meta"><strong>'+label+':</strong> '+items.map(item=>'<button class="entry-actor" data-action="actor-open" data-group="'+group+'" data-actor="'+esc(item.name)+'">'+esc(item.name)+'</button>'+(item.url?' <a class="cast-actor-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(item.name)+' actor reference">↗ reference</a>':'')).join(' · ')+'</div>':'';
     const documentaryLinks=isDoc?renderDocSubjects(documentarySubjectItems(r))+renderDocActors('Main actors / performers',cleanLinkedNames(r.documentaryMainActors),'main')+renderDocActors('Supporting actors / performers',cleanLinkedNames(r.documentarySupportingActors),'supporting'):'';
     const extraHTML=extras.length?`<p class="entry-meta">${extras.join(' <span aria-hidden="true">·</span> ')}</p>`:'';
@@ -890,6 +890,9 @@
   $('closeMediaModal').addEventListener('click',()=>{$('mediaModal').hidden=true;$('mediaModalImage').src='';});$('mediaModal').addEventListener('click',e=>{if(e.target===$('mediaModal')){$('mediaModal').hidden=true;$('mediaModalImage').src='';}});
   function handleEntryClick(event){
     const button=event.target.closest('button[data-action]');if(!button)return;
+    if(button.dataset.action==='subject-search'){
+      const subject=button.dataset.subject||'';setTab('collection');$('search').value=subject;$('filterRecordType').value='all';quickFilter='';render();return;
+    }
     if(button.dataset.action==='actor-open'){
       selectedActor=button.dataset.actor;selectedRole='';selectedActorGroup=button.dataset.group==='supporting'?'supporting':'main';
       exploreView=selectedActorGroup==='supporting'?'supportingActors':'mainActors';setTab('explore');return;
